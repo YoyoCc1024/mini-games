@@ -1,0 +1,3 @@
+import http from 'http'; import fs from 'fs'; import path from 'path';
+const root = path.resolve(process.argv[2] || '.'), port = +(process.argv[3] || 8123), T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.png': 'image/png', '.css': 'text/css' };
+http.createServer((q, s) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!f.startsWith(root) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(s); }).listen(port, () => console.log('up', port));

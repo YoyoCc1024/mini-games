@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>初雪燈</title>
+<meta name="claude:search" content="《初雪燈》是一款像繪本般的 3D 冒險小遊戲，用手機或電腦的瀏覽器就能玩，約十到十五分鐘。你操控一隻年輕的赤狐，在初雪的傍晚陪守燈的老婆婆上山：替她擋風點火、叼回被風吹走的圍巾、拖開斷枝、刨出被雪埋住的石燈籠，一路點亮七盞燈，最後在山頂敲響老鐘。畫面是藍灰色的雪夜配上溫暖的橘金燈火，每盞點亮的燈都會映出過去某年初雪夜的半透明回聲。">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b2740">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+<style>
+:root {
+  --ink: #e9eef6; --ink-dim: #a9b6c9; --ink-faint: #74839a;
+  --night: #1b2740; --dusk: #2c3b57; --snow: #9fb3cf;
+  --gold: #f2c37a; --gold-deep: #e39a45; --glass: rgba(20, 30, 50, .42);
+  --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px);
+  --serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--ink); font-family: var(--serif);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+#stage, #stage canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#touch { position: fixed; inset: 0; touch-action: none; z-index: 2; }
+.layer { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(24px + var(--sat)) calc(24px + var(--sar)) calc(24px + var(--sab)) calc(24px + var(--sal)); transition: opacity .9s ease; }
+.hidden { display: none !important; }
+.fade-out { opacity: 0; pointer-events: none; }
+button { font-family: inherit; color: inherit; touch-action: manipulation; }
+
+/* 載入 */
+#loading { background: radial-gradient(ellipse at 50% 38%, #34466a 0%, var(--night) 70%); }
+.title { font-size: clamp(40px, 11vw, 72px); font-weight: 600; letter-spacing: .32em; margin: 0 0 .2em .32em;
+  text-shadow: 0 0 28px rgba(242, 195, 122, .35); color: #f6ead6; }
+.subtitle { font-size: clamp(14px, 3.8vw, 18px); color: var(--ink-dim); letter-spacing: .28em; margin: 0 0 2.4em .28em; }
+.bar { width: min(260px, 62vw); height: 2px; background: rgba(255, 255, 255, .12); border-radius: 2px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #c9d6ea, var(--gold)); box-shadow: 0 0 10px var(--gold); transition: width .25s ease; }
+.hint { margin-top: 1.1em; font-size: 13px; color: var(--ink-faint); letter-spacing: .14em; min-height: 1.4em; }
+.flake { position: absolute; top: -10px; width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .7); animation: fall linear infinite; }
+@keyframes fall { to { transform: translate3d(30px, 105vh, 0); } }
+
+/* 開始 */
+#start { background: radial-gradient(ellipse at 50% 60%, rgba(27, 39, 64, .15), rgba(27, 39, 64, .72)); cursor: pointer; }
+#start .tap { margin-top: 1.4em; font-size: clamp(15px, 4.2vw, 19px); letter-spacing: .22em; color: #f6ead6; animation: breathe 2.8s ease-in-out infinite; }
+#start .ear { width: 46px; height: 46px; margin-bottom: .6em; opacity: .85; }
+@keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+/* HUD */
+#hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+#hud.off { opacity: 0; } #hud { transition: opacity .8s; }
+#lamps { position: absolute; top: calc(14px + var(--sat)); left: 50%; transform: translateX(-50%); display: flex; gap: 11px; padding: 8px 14px;
+  border-radius: 20px; background: rgba(20, 30, 50, .22); }
+#lamps i { width: 8px; height: 8px; border-radius: 50%; background: rgba(200, 214, 236, .22); box-shadow: inset 0 0 0 1px rgba(220, 230, 245, .35); transition: all 1.4s ease; }
+#lamps i.big { width: 11px; height: 11px; margin-top: -1.5px; }
+#lamps i.lit { background: var(--gold); box-shadow: 0 0 10px 2px rgba(242, 195, 122, .7); animation: pop 1.2s ease; }
+@keyframes pop { 0% { transform: scale(.4); } 50% { transform: scale(1.6); } 100% { transform: scale(1); } }
+.tbtn { position: absolute; top: calc(10px + var(--sat)); width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(20, 30, 50, .3);
+  display: grid; place-items: center; pointer-events: auto; cursor: pointer; }
+.tbtn svg { width: 22px; height: 22px; stroke: var(--ink); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+#btnPause { right: calc(12px + var(--sar)); }
+#btnMute { right: calc(62px + var(--sar)); }
+#btnMute .on { display: none; } #btnMute.muted .on { display: block; } #btnMute.muted .off { display: none; }
+
+#subtitle { position: absolute; left: 50%; bottom: calc(150px + var(--sab)); transform: translateX(-50%); max-width: min(84vw, 640px); text-align: center;
+  font-size: clamp(16px, 4.3vw, 21px); line-height: 1.65; letter-spacing: .06em; padding: .55em 1.1em; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(16, 24, 42, .0), rgba(16, 24, 42, .38) 30%, rgba(16, 24, 42, .38) 70%, rgba(16, 24, 42, 0));
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .55); opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+#subtitle.show { opacity: 1; }
+#subtitle.keeper { color: #fbeedb; }
+#subtitle.narration { color: #d8e2f0; font-style: italic; }
+#subtitle.echo { color: #f3dcae; font-style: italic; letter-spacing: .16em; text-shadow: 0 0 18px rgba(242, 195, 122, .55); }
+#subtitle.echo::before, #subtitle.echo::after { content: '　'; }
+#subtitle .who { display: block; font-size: .62em; letter-spacing: .3em; color: var(--ink-faint); margin-bottom: .1em; }
+
+.abtn { position: absolute; border-radius: 50%; border: 1px solid rgba(230, 238, 250, .28); background: rgba(20, 30, 50, .35); display: grid; place-items: center;
+  pointer-events: auto; touch-action: none; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); transition: background .25s, border-color .25s, box-shadow .25s, transform .12s; }
+.abtn svg { width: 46%; height: 46%; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .55; transition: opacity .25s, stroke .25s; }
+.abtn.active { border-color: rgba(242, 195, 122, .85); background: rgba(70, 52, 30, .45); box-shadow: 0 0 18px rgba(242, 195, 122, .35); }
+.abtn.active svg { stroke: #ffe2b0; opacity: 1; }
+.abtn.down { transform: scale(.92); }
+.abtn .key { position: absolute; right: -4px; bottom: -4px; font: 600 11px/1 system-ui, sans-serif; padding: 3px 5px; border-radius: 5px; background: rgba(20, 30, 50, .7); color: var(--ink-dim); }
+.abtn .lbl { position: absolute; bottom: -20px; font-size: 12px; letter-spacing: .2em; color: var(--ink-dim); white-space: nowrap; }
+#btnAct { width: 76px; height: 76px; right: calc(24px + var(--sar)); bottom: calc(28px + var(--sab)); }
+#btnCall { width: 56px; height: 56px; right: calc(112px + var(--sar)); bottom: calc(100px + var(--sab)); }
+#btnCall.ready svg { opacity: .9; }
+#btnCall.cool { opacity: .5; }
+body.desk .abtn { transform: scale(.85); } body.desk .abtn.down { transform: scale(.78); }
+body:not(.desk) .abtn .key { display: none; }
+
+#joy { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 1px solid rgba(230, 238, 250, .3);
+  background: radial-gradient(circle, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)); opacity: 0; transition: opacity .2s; }
+#joy.on { opacity: 1; }
+#joy i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(233, 238, 246, .35);
+  box-shadow: 0 0 12px rgba(255, 255, 255, .15); }
+#joy.run i { background: rgba(242, 195, 122, .55); }
+#tutorial { position: absolute; left: calc(18% + var(--sal)); bottom: calc(26% + var(--sab)); width: 96px; height: 96px; opacity: 0; transition: opacity 1s; }
+#tutorial.on { opacity: .8; animation: drift 2.4s ease-in-out infinite; }
+#tutorial svg { width: 100%; height: 100%; }
+body.desk #tutorial { left: calc(30px + var(--sal)); bottom: calc(30px + var(--sab)); width: 132px; height: 92px; }
+@keyframes drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(10px, -14px); } }
+
+#prompts { position: absolute; inset: 0; }
+.prompt { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid rgba(255, 236, 205, .45); background: radial-gradient(circle, rgba(255, 226, 176, .12), rgba(255, 226, 176, 0) 70%);
+  opacity: .55; transition: opacity .3s, background .3s, border-color .3s; }
+.prompt svg { width: 22px; height: 22px; fill: none; stroke: #fff1da; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.prompt.near { opacity: 1; background: radial-gradient(circle, rgba(255, 214, 150, .75), rgba(242, 170, 90, .45)); border-color: #ffe0ad; animation: hop .5s ease; }
+.prompt.near svg { stroke: #3b2a18; opacity: 1; }
+.prompt.warm { box-shadow: 0 0 22px 6px rgba(242, 195, 122, .45); border-color: #ffd394; }
+@keyframes hop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-7px) scale(1.12); } 100% { transform: translateY(0) scale(1); } }
+
+#vignette { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 1.2s ease;
+  background: radial-gradient(ellipse at center, rgba(10, 14, 26, 0) 45%, rgba(10, 14, 26, .62) 100%); }
+#vignette.on { opacity: 1; }
+#letterbox { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+#letterbox::before, #letterbox::after { content: ''; position: absolute; left: 0; right: 0; height: 0; background: rgba(8, 12, 22, .85); transition: height .8s ease; }
+#letterbox::before { top: 0; } #letterbox::after { bottom: 0; }
+#letterbox.on::before, #letterbox.on::after { height: 7vh; }
+
+/* 暫停 */
+#pause { background: rgba(14, 20, 34, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.panel { width: min(340px, 86vw); text-align: center; }
+.panel h2 { font-weight: 400; letter-spacing: .4em; margin: 0 0 1.4em .4em; font-size: 22px; color: #f6ead6; }
+.big { display: block; width: 100%; padding: .85em 0; margin: 0 0 1.4em; border-radius: 30px; border: 1px solid rgba(242, 195, 122, .7);
+  background: rgba(242, 195, 122, .12); font-size: 17px; letter-spacing: .4em; cursor: pointer; }
+.big:active { background: rgba(242, 195, 122, .3); }
+.qlabel { font-size: 13px; color: var(--ink-dim); letter-spacing: .3em; margin-bottom: .7em; }
+.seg { display: flex; border: 1px solid rgba(220, 230, 245, .3); border-radius: 24px; overflow: hidden; }
+.seg button { flex: 1; padding: .7em 0; border: none; background: transparent; font-size: 15px; letter-spacing: .2em; cursor: pointer; color: var(--ink-dim); }
+.seg button.on { background: rgba(242, 195, 122, .22); color: #fff1da; }
+.qnote { font-size: 12px; color: var(--ink-faint); margin-top: .8em; line-height: 1.7; letter-spacing: .06em; min-height: 3.4em; }
+
+/* 錯誤 */
+#error { background: var(--night); }
+#error p { max-width: 420px; line-height: 1.9; color: var(--ink-dim); text-align: center; letter-spacing: .05em; }
+#error .reload { margin-top: 1.6em; padding: .7em 2em; border-radius: 24px; border: 1px solid rgba(242, 195, 122, .6); background: transparent; letter-spacing: .3em; cursor: pointer; }
+
+/* 結尾字卡與名單 */
+#card { background: rgba(8, 12, 22, 0); pointer-events: none; opacity: 0; transition: opacity 2.4s ease, background 2.4s ease; }
+#card.on { opacity: 1; background: rgba(8, 12, 22, .45); }
+#card div { font-size: clamp(20px, 5.4vw, 28px); letter-spacing: .3em; color: #f6ead6; text-shadow: 0 0 24px rgba(242, 195, 122, .45); line-height: 2.2; text-align: center; }
+#credits { background: linear-gradient(180deg, rgba(8, 12, 22, .55), rgba(8, 12, 22, .92)); justify-content: flex-start; overflow: hidden; opacity: 0; }
+#credits.on { opacity: 1; }
+#credits .roll { width: min(560px, 90vw); text-align: center; overflow-y: auto; max-height: 100%; padding: 12vh 0 4vh; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+#credits .roll::-webkit-scrollbar { display: none; }
+#credits h1 { font-size: clamp(34px, 9vw, 52px); font-weight: 600; letter-spacing: .3em; margin: 0 0 .2em .3em; color: #f6ead6; }
+#credits .sub { color: var(--ink-dim); letter-spacing: .26em; margin-bottom: 3em; }
+#credits .line { color: var(--ink); letter-spacing: .12em; line-height: 2.1; }
+#credits .assets { margin-top: 2.6em; text-align: left; font-size: 13px; color: var(--ink-dim); line-height: 1.7; }
+#credits .assets h3 { text-align: center; font-weight: 400; letter-spacing: .3em; color: var(--ink); margin: 0 0 1em; font-size: 15px; }
+#credits .assets div { padding: .55em 0; border-top: 1px solid rgba(220, 230, 245, .1); }
+#credits .assets b { color: var(--ink); font-weight: 400; }
+#credits .assets a { color: var(--gold); text-decoration: none; word-break: break-all; }
+#credits .again { margin: 3em auto 2em; padding: .85em 2.6em; border-radius: 30px; border: 1px solid rgba(242, 195, 122, .75); background: rgba(242, 195, 122, .14); font-size: 17px; letter-spacing: .4em; cursor: pointer; }
+
+#debug { position: fixed; left: calc(6px + var(--sal)); top: calc(6px + var(--sat)); z-index: 30; font: 11px/1.4 ui-monospace, monospace; color: #cfe; background: rgba(0, 0, 0, .45); padding: 6px 8px; border-radius: 6px; pointer-events: none; white-space: pre; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="6.2" cy="10" r="1.7"/><circle cx="9.6" cy="6.6" r="1.7"/><circle cx="14.4" cy="6.6" r="1.7"/><circle cx="17.8" cy="10" r="1.7"/></symbol>
+    <symbol id="i-mouth" viewBox="0 0 24 24"><path d="M3 9.5 Q8 5.5 13 7 L21 9.5"/><path d="M3 9.5 Q6 14 12 14.5 L19 13.5"/><path d="M8.5 9.6 L9.3 11.4 M12 10 L12.6 11.8"/><circle cx="15" cy="6" r=".6"/></symbol>
+    <symbol id="i-nose" viewBox="0 0 24 24"><path d="M5 14 Q5 9.5 9.5 9.5 Q14 9.5 14 14 Q14 17 9.5 17 Q5 17 5 14Z"/><path d="M7.6 14.4 h.01 M11.4 14.4 h.01"/><path d="M17 8 Q19 10 17 12 M19.5 6 Q23 10 19.5 14"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 4 V14 M8 10.5 L12 14.5 L16 10.5"/><path d="M5 19 H19"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24"><path d="M5 18 L7 6 L11 11 L13 11 L17 6 L19 18"/><path d="M9 15 h.01 M15 15 h.01"/><path d="M2 3 Q4 1.5 6 3 M18 3 Q20 1.5 22 3"/></symbol>
+  </defs>
+</svg>
+
+<div id="stage"></div>
+<div id="touch"></div>
+<div id="vignette"></div>
+<div id="letterbox"></div>
+
+<div id="hud" class="off hidden">
+  <div id="lamps"><i></i><i></i><i></i><i></i><i></i><i></i><i class="big"></i></div>
+  <button class="tbtn" id="btnMute" aria-label="靜音"><svg viewBox="0 0 24 24"><path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z"/><g class="off"><path d="M15.5 9 Q17.5 12 15.5 15"/><path d="M18 6.5 Q22 12 18 17.5"/></g><g class="on"><path d="M16 9.5 L21 14.5 M21 9.5 L16 14.5"/></g></svg></button>
+  <button class="tbtn" id="btnPause" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M9 6 V18 M15 6 V18"/></svg></button>
+  <div id="prompts"></div>
+  <div id="joy"><i></i></div>
+  <div id="tutorial"></div>
+  <div id="subtitle"></div>
+  <div class="abtn" id="btnCall" aria-label="呼喚"><svg><use href="#i-call"/></svg><span class="key">Q</span></div>
+  <div class="abtn" id="btnAct" aria-label="互動"><svg><use href="#i-paw"/></svg><span class="key">E</span><span class="lbl"></span></div>
+</div>
+
+<div class="layer" id="loading">
+  <div class="title">初雪燈</div>
+  <div class="subtitle">今年，也一起上山吧</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="hint" id="loadHint">準備中</div>
+</div>
+
+<div class="layer hidden" id="start">
+  <svg class="ear" viewBox="0 0 48 48" fill="none" stroke="#f6ead6" stroke-width="1.6" stroke-linecap="round"><path d="M10 30 V24 A14 14 0 0 1 38 24 V30"/><rect x="7" y="28" width="7" height="12" rx="3"/><rect x="34" y="28" width="7" height="12" rx="3"/></svg>
+  <div class="title">初雪燈</div>
+  <div class="subtitle">今年，也一起上山吧</div>
+  <div class="tap">戴上耳機，點一下開始</div>
+</div>
+
+<div class="layer hidden" id="pause">
+  <div class="panel">
+    <h2>暫停</h2>
+    <button class="big" id="btnResume">繼續</button>
+    <div class="qlabel">畫質</div>
+    <div class="seg" id="qseg"><button data-q="high">精緻</button><button data-q="low">省電</button><button data-q="compat">相容</button></div>
+    <div class="qnote" id="qnote"></div>
+  </div>
+</div>
+
+<div class="layer hidden" id="card"><div id="cardText"></div></div>
+
+<div class="layer hidden" id="credits">
+  <div class="roll" id="roll">
+    <h1>初雪燈</h1>
+    <div class="sub">今年，也一起上山吧</div>
+    <div id="creditLines"></div>
+    <div class="assets hidden" id="assetList"><h3>素材與授權</h3></div>
+    <button class="again" id="btnAgain">再走一次</button>
+  </div>
+</div>
+
+<div class="layer hidden" id="error">
+  <div class="title" style="font-size:36px">初雪燈</div>
+  <p id="errorText"></p>
+  <button class="reload" onclick="location.reload()">重新整理</button>
+</div>
+
+<div id="debug" class="hidden"></div>
+
+<script>
+// 載入畫面的小雪（純裝飾，不依賴任何模組）
+(function () {
+  var l = document.getElementById('loading');
+  for (var i = 0; i < 36; i++) {
+    var f = document.createElement('i'); f.className = 'flake';
+    var s = 1.5 + Math.random() * 3; f.style.width = f.style.height = s + 'px';
+    f.style.left = (Math.random() * 100) + '%'; f.style.opacity = (0.25 + Math.random() * 0.6).toFixed(2);
+    f.style.animationDuration = (6 + Math.random() * 9).toFixed(1) + 's'; f.style.animationDelay = (-Math.random() * 12).toFixed(1) + 's';
+    l.appendChild(f);
+  }
+  // 模組載不起來（例如很舊的瀏覽器不支援 importmap）時也要有畫面
+  window.__bootTimer = setTimeout(function () {
+    if (!window.__gameBooted) {
+      document.getElementById('errorText').textContent = '這個瀏覽器好像跑不動這個遊戲（可能太舊，或不支援需要的功能）。請試試最新版的 Chrome、Safari 或 Edge。';
+      document.getElementById('error').classList.remove('hidden');
+    }
+  }, 20000);
+})();
+</script>
+<script type="module" src="./js/game.js"></script>
+</body>
+</html>

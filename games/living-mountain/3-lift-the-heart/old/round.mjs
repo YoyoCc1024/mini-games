@@ -1,0 +1,8 @@
+// 石頭磨圓之後：三角形多少、建模型多久、岩緣上的手離看得到的岩面多遠、抓點有沒有浮起來。node tests/round.mjs
+import { open } from './lib.mjs'; const { b, p } = await open({ w: 320, h: 200, url: process.argv[2] });
+console.log(await p.evaluate(async () => {
+  const W = gb.view.world, map = gb.map, { gripPoint } = await import('/js/build.js'), { World } = await import('/js/view/world.js'), T = await import('/vendor/three-0.187.0.min.js'); let t = performance.now(); new World(new T.Scene(), map); t = performance.now() - t; const q = a => { a.sort((x, y) => x - y); return { n: a.length, 平均: +(a.reduce((x, y) => x + y, 0) / a.length * 100).toFixed(1), 中位: +(a[a.length >> 1] * 100).toFixed(1), 最大: +(a.at(-1) * 100).toFixed(1) }; };
+  const gap = [], after = [], miss = []; for (const h of map.holds) if (h.kind === 'edge') for (const u of [-.8, 0, .8]) { const g = gripPoint(h, h.x + h.t[0] * h.hw * u, h.y + h.t[1] * h.hw * u, h.z + h.t[2] * h.hw * u), o = { kind: 'edge', x: g[0], y: g[1], z: g[2], n: h.n, u: h.u }, f = W.fit(o); if (!f) { miss.push(g.map(v => +v.toFixed(1)).join()); continue; } gap.push(Math.hypot(...f)); }
+  const fl = {}; for (const h of map.holds) if (h.kind !== 'edge') { let m = 0; for (const u of [-.95, 0, .95]) for (const y of [0, -.2]) { const k = W.touch([h.x + h.t[0] * h.hw * u + h.u[0] * y, h.y + h.t[1] * h.hw * u + h.u[1] * y, h.z + h.t[2] * h.hw * u + h.u[2] * y], h.n, .4, .8); m = Math.max(m, k ?? .8); } (fl[h.kind] = fl[h.kind] || []).push(m); }
+  return JSON.stringify({ 三角形: W.tris, 頂點: W.gp.length / 3, 建模型毫秒: Math.round(t), 岩緣手要移的公分: q(gap), 找不到: miss.slice(0, 8), 找不到數: miss.length, 抓點邊緣離岩面公分: Object.fromEntries(Object.entries(fl).map(([k, a]) => [k, [q(a), a.filter(v => v > .07).length]])) }, null, 1);
+})); await b.close();

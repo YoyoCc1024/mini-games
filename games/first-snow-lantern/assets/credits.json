@@ -1,0 +1,7 @@
+[
+  {"file": "assets/fox.glb", "title": "Fox (glTF Sample Asset)", "author": "Model: PixelMannen (CC0); rigging & animation: tomkranis (CC BY 4.0); glTF conversion: @AsoboStudio & @scurest (CC BY 4.0); via Khronos Group glTF-Sample-Assets", "license": "CC0-1.0 / CC-BY-4.0", "url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox"},
+  {"file": "assets/tex/*", "title": "雪、花崗岩、木板、樹皮、屋瓦、灰泥、石階、水面紋理（含法線貼圖）", "author": "初雪燈製作組（程式生成，tools/gen_textures.py）", "license": "原創", "url": ""},
+  {"file": "js/world.js, js/actors.js", "title": "地形、村落、石燈籠、樹木、亭子、鐘、婆婆、圍巾、回聲人影與所有特效", "author": "初雪燈製作組（程式生成）", "license": "原創", "url": ""},
+  {"file": "js/audio.js", "title": "全部音效與音樂（Web Audio 即時合成）", "author": "初雪燈製作組", "license": "原創", "url": ""},
+  {"file": "vendor/three.module.min.js + vendor/addons", "title": "three.js r170", "author": "three.js authors", "license": "MIT", "url": "https://github.com/mrdoob/three.js"}
+]

@@ -1,0 +1,7 @@
+// 檢查整面岩壁：從每一個抓點放手，真的跑一次墜落，看落在哪、掉多遠
+import { buildWall } from '../js/wall.js'; import { Sim } from '../js/sim.js'; import { N } from '../js/config.js';
+const w = buildWall(); const n = {}; for (const h of w.holds) n[h.kind] = (n[h.kind] || 0) + 1;
+console.log('boxes', w.boxes.length, 'holds', JSON.stringify(n), 'dropped', w.dropped.map(d => `${d.kind}@${d.x.toFixed(1)},${d.y.toFixed(1)}`).join(' '));
+const s = new Sim(w, 1), out = [], I = { mx: 0, my: 0, yaw: 0, pitch: 0, grip: false, jump: false }; s.mt.schedule = () => { };
+for (const h of w.holds) { if (h.y < 2 || (h.kind === 'edge' && !w.platforms.some(p => Math.abs(p.y - h.y) < .02))) continue; const m = s.me, k = N[h.n]; m.x = h.x + k[0] * .75; m.z = h.z + k[2] * .75; m.y = h.y - .2; if (!m.bodyFree(m.x, m.y, m.z) || s.wall.space.boxHit(m.x - .24, m.x + .24, m.y - 1.6, m.y + .1, m.z - .24, m.z + .24)) continue; m.inj = 0; m.mode = 'climb'; m.tr = null; m.letGo(null, k[0] * .6, 0, k[2] * .6); let t = 0; while (m.mode === 'air' && t < 900) { s.step(I); t++; } const f = m.y - 1.6, p = w.platforms.find(p => Math.abs(p.y - f) < .05 && m.x > p.x0 - .3 && m.x < p.x1 + .3); out.push([h.y - .2 - 1.6 - f, h.kind, h.x.toFixed(1), h.y.toFixed(1), p ? p.name : 'y' + f.toFixed(1)]); s.events.length = 0; }
+out.sort((a, b) => b[0] - a[0]); console.log('falls tested', out.length, '\n' + out.slice(0, 16).map(q => q[0].toFixed(1) + ' ' + q.slice(1).join(' ')).join('\n')); const by = {}; for (const q of out) by[q[4]] = (by[q[4]] || 0) + 1; console.log(JSON.stringify(by));

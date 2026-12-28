@@ -1,0 +1,4 @@
+import { PLAYS, script } from './hand.mjs'; import { buildTrial } from '../js/map.js'; import { Sim } from '../js/sim.js';
+const s = new Sim(buildTrial(), 1), g = script(s, PLAYS[process.argv[2]], console.log); let r, last = ''; const a = +process.argv[3], b = +process.argv[4];
+while (!(r = g.next()).done) { s.step(r.value); const m = s.me; if (s.t > a && s.t < b && s.n % 30 === 0) console.log(s.t.toFixed(2), m.mode, [m.x, m.y - 1.6, m.z].map(v => v.toFixed(2)).join(), m.gr?.mover?.name || m.gr?.tag, s.events.map(e => e.type).slice(-4).join()); if (s.events.length > 200) s.events.length = 0; if (s.t > b) break; }
+const m = s.me, l = m.look(); console.log(m.mode, m.x, m.y, m.z, 'look', l, s.heart.state, s.map.space.ray(m.x, m.y, m.z, ...l, 9)?.t, s.map.space.ray(m.x, m.y, m.z, ...l, 9)?.r?.mover?.name);

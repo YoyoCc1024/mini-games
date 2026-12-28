@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>王牌左輪：命運彈匣</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 霓虹賭場的生死對決，緊張、華麗、俐落
+   IDEA: 一把賽博左輪擺在桌中央，雙方隔著它對坐
+   PICTURE: 大彈巢居中，上方對手、下方自己，扳機鍵在手邊
+   COLOUR and TYPE: 深夜黑底，實彈洋紅、空包青、警示黃；Orbitron + Noto Sans TC 900
+   LAYOUT: 手機一屏不捲動；電腦置中成 520px 牌桌 */
+:root{color-scheme:dark;--bg:#06080F;--panel:#0B101D;--panel2:#10182A;--cyan:#00F0FF;--live:#FF0055;--yellow:#FCEE0A;--green:#00FF9D;--mag:#FF007A;--violet:#D966FF;--ink:#E6F1FF;--mute:#8396B3;--line:rgba(0,240,255,.25);
+--disp:'Orbitron','Noto Sans TC',system-ui,sans-serif;--body:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;background:
+ radial-gradient(120% 60% at 50% 45%,rgba(0,240,255,.10),transparent 60%),
+ radial-gradient(80% 40% at 50% 100%,rgba(255,0,122,.14),transparent 70%),
+ linear-gradient(rgba(0,240,255,.05) 1px,transparent 1px) 0 0/100% 28px,
+ linear-gradient(90deg,rgba(0,240,255,.05) 1px,transparent 1px) 0 0/28px 100%;pointer-events:none;transition:filter .6s}
+body.final::before{filter:hue-rotate(-60deg) saturate(2.2) brightness(1.15)}
+body.final::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 35%,rgba(255,0,60,.38));animation:redp 1.1s ease-in-out infinite}
+@keyframes redp{50%{opacity:.45}}
+body.final #app{box-shadow:inset 0 0 80px rgba(255,0,85,.35)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+#app{position:fixed;inset:0;margin:0 auto;max-width:520px;display:flex;flex-direction:column;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen{flex:1;display:none;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:39;opacity:0}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.85) 100%)}
+body.tense #vig{opacity:1}
+
+/* ---------- title ---------- */
+#title{overflow-y:auto;padding:18px 16px 20px;gap:14px}
+#title>*{flex:none}
+.logo{text-align:center;padding-top:6px}
+.logo h1{margin:0;font:900 clamp(40px,12vw,56px)/1.02 var(--body);letter-spacing:.04em;color:#fff;
+ text-shadow:0 0 6px var(--mag),0 0 22px var(--mag),3px 0 0 var(--cyan)}
+.logo .sub{font:700 13px var(--disp);letter-spacing:.3em;color:var(--cyan);margin-top:6px}
+.logo p{margin:10px auto 0;max-width:30em;color:#B8C9E0;font-size:15px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:52px;border:1.5px solid var(--line);background:var(--panel);font-weight:900;font-size:16px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.seg button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.seg button.on{border-color:var(--yellow);background:rgba(252,238,10,.12);color:var(--yellow)}
+.lbl{font-weight:900;font-size:13px;color:var(--mute);margin:2px 0 -6px}
+.agents{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.agent{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center;text-align:left;padding:8px;background:var(--panel);border:1.5px solid rgba(255,255,255,.08);min-height:64px}
+.agent .pt{width:48px;height:48px;border:1.5px solid var(--acc)}
+.agent b{display:block;font-size:13.5px;line-height:1.25}
+.agent span{display:block;font-size:12px;color:var(--acc);font-weight:700}
+.agent.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 18px color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 12%,var(--panel))}
+.pdesc{font-size:13px;color:#B8C9E0;background:rgba(255,255,255,.04);border-left:3px solid var(--yellow);padding:8px 10px;min-height:3.4em}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips button{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line);font-size:13px;font-weight:700;background:var(--panel)}
+.chips button.on{border-color:var(--live);color:#fff;background:rgba(255,0,85,.2)}
+.go{min-height:60px;font:900 20px var(--body);letter-spacing:.1em;color:#06080F;background:var(--yellow);box-shadow:0 0 24px rgba(252,238,10,.45);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);animation:breathe 2.2s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 40px rgba(252,238,10,.8);filter:brightness(1.1)}}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.link{min-height:44px;padding:0 10px;color:var(--cyan);font-weight:700}
+
+/* ---------- arena ---------- */
+#arena{position:relative;padding:6px 10px 8px;gap:6px}
+.top{display:flex;align-items:center;gap:6px;height:40px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;font:700 12px var(--disp);letter-spacing:.06em;color:var(--yellow);border:1px solid rgba(252,238,10,.5);background:rgba(252,238,10,.08)}
+.chip.ev{color:var(--ink);font-family:var(--body);border-color:var(--line);background:rgba(0,240,255,.07);flex:1;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.final .chip.ev{border-color:var(--live);background:rgba(255,0,85,.18);color:#fff}
+.ib{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:900;color:var(--mute)}
+.ib svg{width:20px;height:20px}
+.ib.warn{width:auto;padding:0 8px;color:var(--live);border-color:var(--live)}
+
+.fighter{position:relative;display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:7px 10px;background:linear-gradient(90deg,var(--panel2),var(--panel));border:1.5px solid rgba(255,255,255,.07);transition:border-color .3s,box-shadow .3s}
+.fighter.act{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px color-mix(in srgb,var(--acc) 40%,transparent)}
+.fighter .pt{width:52px;height:52px;border:1.5px solid var(--acc);position:relative}
+.fighter .nm{font-weight:900;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fighter .who{font:700 10.5px var(--disp);letter-spacing:.08em;color:var(--acc)}
+.pips{display:flex;gap:4px;margin-top:4px}
+.pip{width:22px;height:10px;background:var(--green);box-shadow:0 0 8px rgba(0,255,157,.6);transform:skewX(-18deg)}
+.pip.crit{background:var(--live);box-shadow:0 0 10px var(--live);animation:blink .7s infinite}
+.pip.off{background:rgba(255,255,255,.08);box-shadow:none}
+.pip.shatter{animation:shatter .6s ease-out forwards}
+@keyframes shatter{0%{background:#fff;transform:skewX(-18deg) scale(1.6)}100%{background:rgba(255,255,255,.08);transform:skewX(-18deg) scale(1)}}
+@keyframes blink{50%{opacity:.45}}
+.buffs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;min-height:0}
+.bf{font-size:10.5px;font-weight:700;padding:1px 6px;border:1px solid currentColor;color:var(--yellow);white-space:nowrap}
+.bf.r{color:var(--live)}.bf.c{color:var(--cyan)}.bf.g{color:var(--green)}
+.backs{display:flex;gap:3px}
+.back{width:14px;height:20px;border:1px solid var(--violet);background:repeating-linear-gradient(45deg,rgba(217,102,255,.3) 0 2px,transparent 2px 5px)}
+.back.lk{border-color:var(--live);background:rgba(255,0,85,.35)}
+
+.stage{position:relative;flex:1;min-height:0;display:grid;place-items:center}
+.cylw{position:relative;width:200px;height:200px}
+#cyl{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px rgba(0,240,255,.35))}
+#rotor{transform-origin:128px 128px;transition:transform .55s cubic-bezier(.2,1.5,.4,1)}
+#rotor.spin{transition:transform 1.05s cubic-bezier(.15,.7,.25,1.03)}
+.lb{transform-box:fill-box;transform-origin:center;transition:transform .55s cubic-bezier(.2,1.5,.4,1)}
+#rotor.spin .lb{transition:transform 1.05s cubic-bezier(.15,.7,.25,1.03)}
+.ch.ld{animation:ld .45s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes ld{from{transform:scale(0);opacity:0}}
+.ch{transform-box:fill-box;transform-origin:center}
+.ch.nx circle{animation:nx 1s ease-in-out infinite}
+@keyframes nx{50%{stroke-width:6}}
+.stage.tense .cylw{animation:tense 1.1s ease-in forwards}
+@keyframes tense{to{transform:scale(1.12)}}
+.cnt{position:absolute;top:4px;font:900 11px var(--body);color:var(--mute);text-align:center}
+.cnt b{display:block;font:900 30px/1 var(--mono)}
+.cnt.l{left:2px}.cnt.l b{color:var(--live);text-shadow:0 0 12px var(--live)}
+.cnt.r{right:2px}.cnt.r b{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
+.dmgb{position:absolute;bottom:4px;left:2px;font-size:11px;color:var(--mute);font-weight:700}
+.dmgb b{font:900 18px var(--mono);color:var(--yellow)}
+.ticker{position:absolute;bottom:2px;right:2px;left:72px;text-align:right;font-size:12.5px;font-weight:700;color:#B8C9E0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker.r{color:var(--live)}.ticker.c{color:var(--cyan)}.ticker.y{color:var(--yellow)}
+.beam{position:absolute;left:50%;width:8px;margin-left:-4px;opacity:0;pointer-events:none;transition:opacity .2s;border-radius:4px}
+.beam.up{bottom:50%;height:50%;background:linear-gradient(to top,transparent,var(--live));opacity:1;box-shadow:0 0 18px var(--live)}
+.beam.dn{top:50%;height:50%;background:linear-gradient(to bottom,transparent,var(--cyan));opacity:1;box-shadow:0 0 18px var(--cyan)}
+
+.fire{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fb{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 18px var(--body);letter-spacing:.06em;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);transition:transform .08s,filter .2s}
+.fb small{font-size:11px;font-weight:700;opacity:.85;letter-spacing:0}
+.fb.o{background:linear-gradient(135deg,#FF0055,#B3003C);color:#fff;box-shadow:0 0 22px rgba(255,0,85,.4)}
+.fb.s{background:linear-gradient(135deg,#00F0FF,#0089A8);color:#04121A}
+.fb:active:not(:disabled){transform:scale(.95)}
+.fb:disabled{filter:grayscale(1) brightness(.45);cursor:default}
+
+.tip{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 10px;background:rgba(255,255,255,.04);border-left:3px solid var(--cyan);font-size:12.5px;color:#C4D3E8;line-height:1.35}
+.tip .tt{flex:1}
+.tip .tt b{color:#fff}
+.use{flex:none;min-height:40px;min-width:64px;padding:0 12px;font-weight:900;background:var(--yellow);color:#06080F}
+.use:disabled{background:#333;color:#777}
+.hand{display:flex;gap:6px;height:86px}
+.cd{position:relative;flex:1 1 0;max-width:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 3px;background:var(--panel2);border:1.5px solid var(--cc);box-shadow:inset 0 0 14px color-mix(in srgb,var(--cc) 25%,transparent);font-size:12px;font-weight:900;text-align:center;line-height:1.15;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.cd svg{width:30px;height:30px}
+.cd.sel{transform:translateY(-8px);box-shadow:0 0 0 2px var(--cc),0 0 20px var(--cc)}
+.cd.dim{opacity:.45}
+.cd.lk::after{content:"鎖定";position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,0,85,.55);color:#fff;font-size:12px}
+.cd.new{animation:deal .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes deal{from{transform:translateY(60px) rotate(12deg);opacity:0}}
+.empty{flex:1;display:grid;place-items:center;color:var(--mute);font-size:13px;border:1px dashed rgba(255,255,255,.12)}
+
+/* ---------- fx overlays ---------- */
+.pop{position:fixed;z-index:45;pointer-events:none;font:900 44px var(--mono);color:var(--live);text-shadow:0 0 18px var(--live),3px 3px 0 #000;transform:translate(-50%,-50%);animation:pop 1.1s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
+.pop.c{color:var(--cyan);text-shadow:0 0 18px var(--cyan),3px 3px 0 #000;font-size:30px;font-family:var(--body)}
+.pop.y{color:var(--yellow);text-shadow:0 0 18px var(--yellow),3px 3px 0 #000;font-size:26px;font-family:var(--body)}
+.pop.g{color:var(--green);text-shadow:0 0 14px var(--green),2px 2px 0 #000;font-size:26px}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0)}25%{transform:translate(-50%,-50%) scale(1.5)}45%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
+#big{position:fixed;left:50%;top:44%;z-index:44;transform:translate(-50%,-50%);pointer-events:none;text-align:center;width:min(92vw,480px);opacity:0}
+#big.show{animation:big 1.5s ease forwards}
+#big div{display:inline-block;padding:10px 16px;background:rgba(6,8,15,.92);border:1.5px solid var(--cyan);font-weight:900;font-size:16px;box-shadow:0 0 24px rgba(0,240,255,.4)}
+#big.r div{border-color:var(--live);box-shadow:0 0 24px rgba(255,0,85,.5)}
+#big.y div{border-color:var(--yellow)}
+@keyframes big{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+#evt{position:fixed;left:0;right:0;top:38%;z-index:46;pointer-events:none;display:none;text-align:center;padding:16px 20px;background:linear-gradient(90deg,transparent,rgba(6,8,15,.95) 15%,rgba(6,8,15,.95) 85%,transparent);border-block:2px solid var(--yellow)}
+#evt.on{display:block;animation:evt 1.9s ease forwards}
+#evt .k{font:900 12px var(--disp);letter-spacing:.3em;color:var(--yellow)}
+#evt .n{font:900 32px/1.15 var(--body);color:#fff;text-shadow:0 0 18px var(--yellow);margin:4px 0}
+#evt .d{font-size:14px;color:#C4D3E8}
+#evt.fin{border-color:var(--live)}#evt.fin .k{color:var(--live)}#evt.fin .n{text-shadow:0 0 22px var(--live);font-size:38px}
+@keyframes evt{0%{transform:scaleY(0) skewX(-20deg);opacity:0}10%{transform:scaleY(1) skewX(0);opacity:1}85%{opacity:1;transform:none}100%{opacity:0;transform:translateX(40px)}}
+.ko{filter:grayscale(.85) contrast(1.2);transition:filter .8s}
+
+/* ---------- modals ---------- */
+.ov{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;background:rgba(3,4,8,.82);backdrop-filter:blur(4px)}
+.ov.on{display:grid}
+.box{width:min(100%,440px);max-height:calc(100dvh - 40px);overflow-y:auto;background:var(--panel);border:1.5px solid var(--cyan);padding:20px;box-shadow:0 0 40px rgba(0,240,255,.25);animation:boxin .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes boxin{from{transform:scale(.85);opacity:0}}
+.box h2{margin:0 0 6px;font:900 28px/1.1 var(--body)}
+.box h3{margin:16px 0 6px;font-size:15px;color:var(--yellow)}
+.box p{margin:6px 0;color:#C4D3E8;font-size:14px}
+.res .k{font:900 12px var(--disp);letter-spacing:.2em;color:var(--green)}
+.res.lose{border-color:var(--live)}.res.lose .k{color:var(--live)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.stats div{background:rgba(255,255,255,.04);padding:8px 4px;text-align:center;font-size:11px;color:var(--mute)}
+.stats b{display:block;font:900 20px var(--mono);color:#fff}
+.btns{display:grid;gap:8px;margin-top:12px}
+.btn2{min-height:48px;border:1.5px solid var(--line);font-weight:900}
+.cx{display:grid;gap:6px}
+.cx div{background:rgba(255,255,255,.04);padding:8px 10px;font-size:13px;color:#C4D3E8}
+.cx b{color:#fff}
+#curtain .box{text-align:center;border-color:var(--yellow)}
+@media (prefers-reduced-motion:reduce){.go{animation:none}}
+@media (min-height:760px){.hand{height:96px}.fb{min-height:70px}.fighter .pt{width:58px;height:58px}.fighter{grid-template-columns:58px 1fr auto}}
+</style>
+</head>
+<body>
+<div id="vig"></div>
+<div id="flash"></div>
+<canvas id="fx"></canvas>
+<div id="app">
+  <section id="title" class="screen on">
+    <div class="logo">
+      <h1>王牌左輪</h1>
+      <div class="sub">命運彈匣</div>
+      <p>六發彈巢，實彈或空包。開槍射對手，還是賭自己換一回合？用戰術牌改寫命運。</p>
+    </div>
+    <div class="seg" id="modeSeg">
+      <button data-m="ai" class="on">單人<small>對戰賽博 AI</small></button>
+      <button data-m="pvp">多人<small>兩人輪流用同一支手機</small></button>
+    </div>
+    <div class="lbl" id="p1lbl">選擇你的特務</div>
+    <div class="agents" id="agents"></div>
+    <div class="pdesc" id="pdesc"></div>
+    <div class="lbl" id="p2lbl">對手</div>
+    <div class="chips" id="oppChips"></div>
+    <button class="go" id="goBtn">開始對決</button>
+    <div class="row2"><span id="rec"></span><button class="link" id="rulesBtn">規則與圖鑑</button></div>
+  </section>
+
+  <section id="arena" class="screen">
+    <div class="top">
+      <span class="chip" id="rdChip">第 1 輪</span>
+      <span class="chip ev" id="evChip">標準規則</span>
+      <button class="ib" id="muteBtn" aria-label="靜音"></button>
+      <button class="ib" id="helpBtn" aria-label="規則">?</button>
+      <button class="ib" id="exitBtn" aria-label="離開">✕</button>
+    </div>
+    <div class="fighter" id="fTop"></div>
+    <div class="stage" id="stage">
+      <div class="beam" id="beam"></div>
+      <div class="cylw" id="cylw">
+        <svg id="cyl" viewBox="0 0 256 256">
+          <defs>
+            <radialGradient id="cg" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1A2540"/><stop offset="1" stop-color="#070B16"/></radialGradient>
+          </defs>
+          <circle cx="128" cy="128" r="120" fill="none" stroke="rgba(0,240,255,.35)" stroke-width="2" stroke-dasharray="10 7"/>
+          <g id="rotor">
+            <circle cx="128" cy="128" r="104" fill="url(#cg)" stroke="#00F0FF" stroke-width="3"/>
+            <circle cx="128" cy="128" r="96" fill="none" stroke="rgba(0,240,255,.25)" stroke-width="1"/>
+            <g id="grooves"></g>
+            <circle cx="128" cy="128" r="22" fill="#06080F" stroke="#FCEE0A" stroke-width="4"/>
+            <circle cx="128" cy="128" r="8" fill="#FCEE0A"/>
+            <g id="chs"></g>
+          </g>
+          <polygon points="128,30 116,8 140,8" fill="#FF0055" stroke="#fff" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="cnt l">剩餘實彈<b id="cL">3</b></div>
+      <div class="cnt r">剩餘空包<b id="cB">3</b></div>
+      <div class="dmgb">實彈傷害 <b id="cD">1</b></div>
+      <div class="ticker" id="ticker"></div>
+    </div>
+    <div class="fire">
+      <button class="fb o" id="fireOpp">射對手<small>實彈造成傷害</small></button>
+      <button class="fb s" id="fireSelf">射自己<small>空包＝再一回合</small></button>
+    </div>
+    <div class="fighter" id="fBot"></div>
+    <div class="tip" id="tip"><span class="tt" id="tipT"></span><button class="use" id="useBtn">使用</button></div>
+    <div class="hand" id="hand"></div>
+  </section>
+</div>
+
+<div id="big"><div></div></div>
+<div id="evt"><div class="k" id="evK"></div><div class="n" id="evN"></div><div class="d" id="evD"></div></div>
+
+<div class="ov" id="resOv"><div class="box res" id="resBox">
+  <div class="k" id="resK"></div><h2 id="resH"></h2><p id="resP"></p>
+  <div class="stats"><div><b id="sR">0</b>輪數</div><div><b id="sS">0</b>開槍</div><div><b id="sC">0</b>出牌</div><div><b id="sT">0</b>時間</div></div>
+  <p id="resRec"></p>
+  <div class="btns"><button class="go" id="againBtn">再玩一次</button><button class="btn2" id="menuBtn">換角色</button></div>
+</div></div>
+
+<div class="ov" id="infoOv"><div class="box" id="infoBox"></div></div>
+
+<div class="ov" id="curtain"><div class="box">
+  <div class="k" style="font:900 12px var(--disp);letter-spacing:.2em;color:var(--yellow)">換手</div>
+  <h2 id="curT"></h2><p>手牌和透視情報只有自己能看，請對手別偷看。</p>
+  <div class="btns"><button class="go" id="curBtn">我準備好了</button></div>
+</div></div>
+<script>
+const CHARACTERS = [
+  {
+    id: 'vivian',
+    code: 'AGENT // 01',
+    name: '「紅心老千」薇薇安',
+    en: 'VIVIAN // CRIMSON ACE',
+    accent: '#FF007A',
+    passiveName: '讀心微表情',
+    passiveDesc: '每次裝填階段開始時，系統會自動私下向你揭示【第 1 發子彈】的屬性（實彈或空包彈）。',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+      <defs>
+        <linearGradient id="vivBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2B091E"/><stop offset="100%" stop-color="#090D1A"/>
+        </linearGradient>
+      </defs>
+      <rect width="80" height="80" fill="url(#vivBg)"/>
+      <circle cx="40" cy="40" r="32" fill="none" stroke="#FF007A" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/>
+      <polygon points="8,80 26,50 54,50 72,80" fill="#13192B" stroke="#FF007A" stroke-width="1.5"/>
+      <circle cx="40" cy="34" r="16" fill="#F2D2BD"/>
+      <path d="M22,32 Q40,10 58,32 L55,20 Q40,6 25,20 Z" fill="#FF007A"/>
+      <!-- Neon Visor -->
+      <polygon points="24,29 56,29 53,37 27,37" fill="#06080F" stroke="#00F0FF" stroke-width="1.5"/>
+      <line x1="29" y1="33" x2="51" y2="33" stroke="#FF007A" stroke-width="2"/>
+      <!-- Holo Ace Card -->
+      <rect x="54" y="48" width="16" height="22" rx="2" fill="#06080F" stroke="#00F0FF" stroke-width="1.5"/>
+      <text x="62" y="63" font-size="11" text-anchor="middle" fill="#FF007A" font-weight="900">♥</text>
+    </svg>`
+  },
+  {
+    id: 'leo',
+    code: 'AGENT // 02',
+    name: '「拆彈狂人」雷歐',
+    en: 'LEO // BLAST TECH',
+    accent: '#FF6B00',
+    passiveName: '火藥改造',
+    passiveDesc: '當彈巢內只剩下最後 2 發子彈時，你擊發的實彈傷害自動 +1（可與過載槍管疊加至 3 點）。',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+      <rect width="80" height="80" fill="#1A1008"/>
+      <polygon points="10,80 24,52 56,52 70,80" fill="#FF6B00"/>
+      <polygon points="28,52 40,68 52,52" fill="#06080F"/>
+      <circle cx="40" cy="35" r="16" fill="#E6BE9A"/>
+      <path d="M21,25 L30,13 L40,19 L50,12 L59,25 Z" fill="#FCEE0A"/>
+      <!-- Cyber Goggles -->
+      <rect x="23" y="27" width="34" height="11" rx="3" fill="#06080F" stroke="#FCEE0A" stroke-width="1.5"/>
+      <circle cx="32" cy="32.5" r="4" fill="#00F0FF"/>
+      <circle cx="48" cy="32.5" r="4" fill="#FF0055"/>
+      <path d="M35,44 L45,44" stroke="#06080F" stroke-width="2.5"/>
+    </svg>`
+  },
+  {
+    id: 'zero',
+    code: 'AGENT // 03',
+    name: '「訊號駭客」零號',
+    en: 'ZERO // NETRUNNER',
+    accent: '#00F0FF',
+    passiveName: '超頻回饋',
+    passiveDesc: '每當你對自己擊發空包彈並獲得額外回合時，額外從牌庫抽 1 張牌（每輪裝填限觸發 1 次）。',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+      <rect width="80" height="80" fill="#071824"/>
+      <rect x="6" y="12" width="16" height="3" fill="#00F0FF" opacity="0.7"/>
+      <rect x="58" y="18" width="14" height="3" fill="#FCEE0A" opacity="0.7"/>
+      <path d="M14,80 L23,20 Q40,8 57,20 L66,80 Z" fill="#0F172A" stroke="#00F0FF" stroke-width="1.5"/>
+      <!-- LED Mask -->
+      <rect x="24" y="27" width="32" height="18" rx="4" fill="#050811" stroke="#00F0FF" stroke-width="2"/>
+      <text x="40" y="39" font-family="monospace" font-size="10" text-anchor="middle" fill="#00F0FF" font-weight="900">0x00</text>
+      <line x1="26" y1="56" x2="54" y2="56" stroke="#00FF9D" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 'marcus',
+    code: 'AGENT // 04',
+    name: '「鐵壁保鑣」馬庫斯',
+    en: 'MARCUS // AEGIS UNIT',
+    accent: '#FCEE0A',
+    passiveName: '反應裝甲',
+    passiveDesc: '每場對戰首次受到實彈傷害時，傷害強制鎖定為 1 點，並立刻獲得 1 張【防彈插板】（可突破手牌上限）。',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+      <rect width="80" height="80" fill="#1C1907"/>
+      <rect x="10" y="50" width="60" height="30" fill="#161D2E" stroke="#FCEE0A" stroke-width="1.5"/>
+      <rect x="23" y="18" width="34" height="34" rx="6" fill="#D4AC87"/>
+      <rect x="23" y="16" width="34" height="9" fill="#06080F"/>
+      <!-- Cybernetic Eye Strip -->
+      <rect x="24" y="29" width="32" height="7" fill="#06080F"/>
+      <rect x="30" y="31" width="20" height="3" fill="#FCEE0A"/>
+      <!-- Hex Shield Emblem -->
+      <polygon points="40,54 50,59 48,72 40,76 32,72 30,59" fill="none" stroke="#00FF9D" stroke-width="2"/>
+    </svg>`
+  }
+];
+const CARD_DEFS = {
+  xray: {
+    id: 'xray', name: '透視鏡', en: 'X-RAY LENS', count: 3, cat: '情報', catClass: 'cat-info',
+    desc: '私下查看當前下一發子彈是實彈或空包彈（僅自己可見）。',
+    iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><path d="M3,16 Q16,5 29,16 Q16,27 3,16 Z" fill="none" stroke="#00F0FF" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="#00F0FF"/><circle cx="16" cy="16" r="2" fill="#06080F"/></svg>`
+  },
+  sonar: {
+    id: 'sonar', name: '聲納探測', en: 'SONAR PING', count: 2, cat: '情報', catClass: 'cat-info',
+    desc: '隨機揭露彈巢後方某一格的位置與屬性（雙方可見）。',
+    iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#00F0FF" stroke-width="1.8" stroke-dasharray="4 2"/><circle cx="16" cy="16" r="7" fill="none" stroke="#00F0FF" stroke-width="1.5"/><circle cx="16" cy="16" r="2.5" fill="#FCEE0A"/><line x1="16" y1="16" x2="25" y2="9" stroke="#00F0FF" stroke-width="2"/></svg>`
+  },
+  flip: {
+    id: 'flip', name: '極性反轉', en: 'POLARITY FLIP', count: 3, cat: '操控', catClass: 'cat-ctrl',
+    desc: '秘密反轉當前這發子彈的屬性（實彈↔空包彈），不公告結果。',
+    iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><path d="M7,12 L23,12 L19,8 M25,20 L9,20 L13,24" fill="none" stroke="#FCEE0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  },
+  eject: {
+    id: 'eject', name: '退膛桿', en: 'EJECTOR ROD', count: 3, cat: '操控', catClass: 'cat-ctrl',
+    desc: '直接退出當前子彈並公開屬性，推進到下一發（不消耗開槍）。',
+    iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><polygon points="16,6 26,18 6,18" fill="#FCEE0A"/><rect x="7" y="21" width="18" height="4" fill="#00F0FF"/></svg>`
+  },
+  spin: {
+    id: 'spin', name: '隨機洗巢', en: 'SPIN CYLINDER', count: 3, cat: '操控', catClass: 'cat-ctrl',
+    desc: '打亂剩餘子彈、清除所有人的情報，然後你偷看新的下一發，並抽 1 張牌。',
+    iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="#FCEE0A" stroke-width="2" stroke-dasharray="14 5"/><circle cx="16" cy="9" r="2.2" fill="#FF0055"/><circle cx="22" cy="20" r="2.2" fill="#00F0FF"/><circle cx="10" cy="20" r="2.2" fill="#FCEE0A"/></svg>`
+  },
+  overcharge: {
+    id: 'overcharge', name: '過載槍管', en: 'OVERCHARGE', count: 2, cat: '火力', catClass: 'cat-fire',
+    desc: '下一發若是實彈，傷害 +1；若是空包，你立刻隨機棄掉 1 張手牌。',
+    iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><polygon points="18,3 8,18 16,18 13,29 24,14 16,14" fill="#FF0055" stroke="#FCEE0A" stroke-width="1"/></svg>`
+  },
+  doubletap: {
+    id: 'doubletap', name: '雙連發扳機', en: 'DOUBLE TAP', count: 1, cat: '火力', catClass: 'cat-fire',
+    desc: '射向對手時，若第一發是實彈，立刻追加一發（追加那發傷害固定 1）。射自己無效。',
+    iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><rect x="6" y="8" width="8" height="16" rx="2" fill="#FF0055"/><rect x="18" y="8" width="8" height="16" rx="2" fill="#FF0055"/><line x1="10" y1="5" x2="10" y2="8" stroke="#FCEE0A" stroke-width="2"/><line x1="22" y1="5" x2="22" y2="8" stroke="#FCEE0A" stroke-width="2"/></svg>`
+  },
+  kevlar: {
+    id: 'kevlar', name: '防彈插板', en: 'KEVLAR PLATE', count: 2, cat: '生存', catClass: 'cat-surv',
+    desc: '回復 1 點 HP（上限 4）。若當前 HP 為 1，改為回復 1 點並額外抽 1 張牌。',
+    iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><polygon points="16,4 27,9 25,22 16,28 7,22 5,9" fill="rgba(0,255,157,0.2)" stroke="#00FF9D" stroke-width="2"/><line x1="16" y1="11" x2="16" y2="21" stroke="#00FF9D" stroke-width="2.5"/><line x1="11" y1="16" x2="21" y2="16" stroke="#00FF9D" stroke-width="2.5"/></svg>`
+  },
+  emp: {
+    id: 'emp', name: '電磁干擾', en: 'EMP JAMMER', count: 2, cat: '干擾', catClass: 'cat-dist',
+    desc: '隨機鎖定對手 1 張手牌，使其在下個回合無法打出。',
+    iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><rect x="8" y="14" width="16" height="13" rx="2" fill="none" stroke="#D966FF" stroke-width="2"/><path d="M11,14 V10 A5,5 0 0,1 21,10 V14" fill="none" stroke="#D966FF" stroke-width="2"/><circle cx="16" cy="20" r="2" fill="#FF0055"/></svg>`
+  },
+  steal: {
+    id: 'steal', name: '順手牽羊', en: 'SLEIGHT OF HAND', count: 2, cat: '干擾', catClass: 'cat-dist',
+    desc: '從對手手牌隨機抽取 1 張加入你的手牌（若對手無牌則改抽 1 張）。',
+    iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><rect x="6" y="7" width="12" height="16" rx="1.5" fill="none" stroke="#00F0FF" stroke-width="1.8"/><rect x="14" y="10" width="12" height="16" rx="1.5" fill="#0B101D" stroke="#D966FF" stroke-width="1.8"/><path d="M18,18 L23,18 M21,15 L24,18 L21,21" fill="none" stroke="#FCEE0A" stroke-width="1.8"/></svg>`
+  }
+};
+
+CARD_DEFS.reflect = {
+  id: 'reflect', name: '反彈力場', en: 'REFLECT FIELD', count: 2, cat: '反制', catClass: 'cat-dist',
+  desc: '力場持續到對手下一回合結束：期間第一顆射向你的實彈被擋下，並反彈 1 點傷害給對手。',
+  iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><path d="M6,6 Q16,16 6,26" fill="none" stroke="#D966FF" stroke-width="2.5"/><path d="M28,16 L13,16 M17,11 L12,16 L17,21" fill="none" stroke="#FCEE0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+CARD_DEFS.allin = {
+  id: 'allin', name: '孤注一擲', en: 'ALL IN', count: 2, cat: '火力', catClass: 'cat-fire',
+  desc: '扣 1 點自己的裝甲（需至少 2 點），抽 2 張牌，本回合可多出 2 張牌。',
+  iconSvg: `<svg class="card-svg-icon" viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="4" fill="none" stroke="#FF0055" stroke-width="2.2" transform="rotate(12 16 16)"/><circle cx="11" cy="12" r="2.2" fill="#FCEE0A"/><circle cx="21" cy="20" r="2.2" fill="#FCEE0A"/><circle cx="16" cy="16" r="2.2" fill="#FCEE0A"/></svg>`
+};
+const CAT_COLOR = { 'cat-info': '#00F0FF', 'cat-ctrl': '#FCEE0A', 'cat-fire': '#FF0055', 'cat-surv': '#00FF9D', 'cat-dist': '#D966FF' };
+
+const EVENTS = {
+  none:     { name: '標準規則', desc: '先熟悉一下手感，觀察剩餘子彈再出手。' },
+  blackout: { name: '霓虹停電', desc: '本輪看不到剩餘實彈與空包的數量。' },
+  blood:    { name: '血債之夜', desc: '本輪所有實彈傷害 +1。' },
+  supply:   { name: '黑市空投', desc: '雙方立刻各多抽 2 張牌。' },
+  quick:    { name: '快槍手規則', desc: '本輪每回合最多只能出 1 張牌。' },
+  gamble:   { name: '賭徒之夜', desc: '對自己開出空包彈時，額外回復 1 點裝甲。' },
+  final:    { name: '決戰時刻', desc: '所有實彈傷害 +1，不再回頭。' }
+};
+const EVENT_POOL = ['blackout', 'blood', 'supply', 'quick', 'gamble'];
+
+{
+  const $ = id => document.getElementById(id);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const ABORT = { abort: true };
+  addEventListener('unhandledrejection', e => { if (e.reason === ABORT) e.preventDefault(); });
+  const nap = async ms => { const g = game; await wait(ms); if (!game || game !== g) throw ABORT; };
+  const rnd = n => Math.floor(Math.random() * n);
+  const shuffle = a => { const c = [...a]; for (let i = c.length - 1; i > 0; i--) { const j = rnd(i + 1); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+  const getAgent = id => CHARACTERS.find(c => c.id === id);
+
+  /* ---------------- audio ---------------- */
+  const SFX = (() => {
+    let ctx = null, muted = false;
+    try { muted = localStorage.getItem('aceRev.mute') === '1'; } catch (e) {}
+    const ensure = () => {
+      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    };
+    function tone(f, type, dur, vol = .14, f2 = null, delay = 0) {
+      if (muted || !ensure()) return;
+      const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + .02);
+    }
+    function noise(dur, vol = .25, freq = 600, delay = 0, f2 = null) {
+      if (muted || !ensure()) return;
+      const t = ctx.currentTime + delay, len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const s = ctx.createBufferSource(); s.buffer = buf;
+      const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.setValueAtTime(freq, t);
+      if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      s.connect(fl); fl.connect(g); g.connect(ctx.destination); s.start(t);
+    }
+    return {
+      get muted() { return muted; },
+      toggle() { muted = !muted; try { localStorage.setItem('aceRev.mute', muted ? '1' : '0'); } catch (e) {} if (!muted) ensure(); return muted; },
+      unlock() { ensure(); },
+      ui() { tone(780, 'sine', .05, .07, 420); },
+      card() { tone(320, 'triangle', .12, .12, 880); tone(640, 'sine', .09, .07, 1280, .04); },
+      tick(i = 0) { tone(1000 + i * 40, 'square', .025, .05, 500); },
+      spin(n = 10) { for (let i = 0; i < n; i++) tone(900 + i * 30, 'square', .022, .05, 400, i * (.03 + i * .006)); },
+      reload() { this.spin(6); tone(280, 'sawtooth', .08, .12, 560, .3); tone(560, 'triangle', .12, .14, 840, .38); },
+      heart(v = 1) { tone(62, 'sine', .13, .55 * v, 38); tone(55, 'sine', .15, .42 * v, 34, .17); },
+      cock() { noise(.05, .3, 2500); tone(420, 'square', .03, .08, 200, .05); },
+      blank() { tone(1250, 'square', .03, .16, 320); tone(680, 'triangle', .05, .1, 210, .03); noise(.6, .1, 900, .25, 250); },
+      live() { noise(.45, .55, 700, 0, 120); tone(140, 'sawtooth', .35, .35, 26); tone(70, 'sine', .5, .45, 20); noise(.08, .5, 3000); },
+      reflect() { tone(1800, 'sine', .25, .15, 300); tone(300, 'sawtooth', .2, .1, 1500, .05); },
+      eject() { tone(1600, 'sine', .06, .1, 1100); tone(2100, 'sine', .08, .08, 1450, .06); },
+      emp() { noise(.18, .18, 1800); tone(190, 'sawtooth', .16, .14, 70); },
+      heal() { tone(440, 'sine', .12, .12, 660); tone(660, 'sine', .16, .12, 990, .08); },
+      sting() { [392, 523, 659].forEach((f, i) => tone(f, 'sawtooth', .18, .08, null, i * .07)); },
+      finale() { tone(110, 'sawtooth', 1.2, .2, 55); [220, 207, 196].forEach((f, i) => tone(f, 'square', .3, .07, null, .2 + i * .25)); noise(.8, .15, 400, 0, 80); },
+      win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 'triangle', .25, .15, null, i * .11)); },
+      lose() { [392, 349.23, 293.66, 196].forEach((f, i) => tone(f, 'sawtooth', .26, .12, null, i * .14)); }
+    };
+  })();
+
+  /* ---------------- particles ---------------- */
+  const FX = (() => {
+    const cv = $('fx'), cx = cv.getContext('2d');
+    let ps = [], rings = [], running = false, dpr = 1;
+    const size = () => { dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+    addEventListener('resize', size); size();
+    function frame() {
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx.clearRect(0, 0, innerWidth, innerHeight);
+      cx.globalCompositeOperation = 'lighter';
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const p = ps[i];
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .97; p.a -= p.d; p.r += p.vr;
+        if (p.a <= 0) { ps.splice(i, 1); continue; }
+        cx.globalAlpha = p.a; cx.fillStyle = p.c;
+        if (p.shell) { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillRect(-2, -5, 4, 10); cx.restore(); }
+        else if (p.spark) { cx.strokeStyle = p.c; cx.lineWidth = p.s; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * 2.5, p.y - p.vy * 2.5); cx.stroke(); }
+        else cx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
+      }
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i]; r.rad += r.sp; r.a -= .035;
+        if (r.a <= 0) { rings.splice(i, 1); continue; }
+        cx.globalAlpha = r.a; cx.strokeStyle = r.c; cx.lineWidth = 3; cx.beginPath(); cx.arc(r.x, r.y, r.rad, 0, 7); cx.stroke();
+      }
+      cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+      if (ps.length || rings.length) requestAnimationFrame(frame); else { running = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+    }
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+    const cap = () => { if (ps.length > 380) ps.splice(0, ps.length - 380); };
+    return {
+      burst(x, y, c, n = 30, sp = 8) {
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * 6.283, v = (.3 + Math.random()) * sp;
+          ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: .18, s: 2 + Math.random() * 3.5, c, a: 1, d: .018 + Math.random() * .025, r: 0, vr: 0, spark: Math.random() < .5 });
+        }
+        cap(); kick();
+      },
+      shell(x, y) { ps.push({ x, y, vx: (Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 2), vy: -7, g: .45, s: 4, c: '#FCEE0A', a: 1, d: .012, r: 0, vr: .3, shell: true }); kick(); },
+      ring(x, y, c, sp = 6) { rings.push({ x, y, c, rad: 10, sp, a: 1 }); kick(); },
+      at(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+    };
+  })();
+
+  function shake(power = 10, dur = 420) {
+    const el = $('app');
+    if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const k = [];
+    for (let i = 0; i < 8; i++) { const f = power * (1 - i / 8); k.push({ transform: `translate(${(Math.random() * 2 - 1) * f}px,${(Math.random() * 2 - 1) * f}px) rotate(${(Math.random() * 2 - 1) * f * .08}deg)` }); }
+    k.push({ transform: 'none' });
+    el.animate(k, { duration: dur, easing: 'ease-out' });
+  }
+  function flash(color, dur = 260) {
+    const f = $('flash');
+    if (!f.animate) return;
+    f.style.background = color;
+    f.animate([{ opacity: .85 }, { opacity: 0 }], { duration: dur, easing: 'ease-out' });
+  }
+  function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+  function popAt(el, text, cls = '') {
+    const [x, y] = FX.at(el), d = document.createElement('div');
+    d.className = 'pop ' + cls; d.textContent = text; d.style.left = x + 'px'; d.style.top = y + 'px';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1200);
+  }
+  let bigT = null;
+  function big(text, cls = '') {
+    const b = $('big'); b.firstElementChild.textContent = text; b.className = '';
+    void b.offsetWidth; b.className = 'show ' + cls;
+    clearTimeout(bigT); bigT = setTimeout(() => b.className = '', 1600);
+  }
+  function ticker(text, cls = '') { const t = $('ticker'); t.textContent = text; t.className = 'ticker ' + cls; }
+
+  /* ---------------- records ---------------- */
+  let rec = { wins: 0, losses: 0, streak: 0, best: 0 };
+  try { const r = JSON.parse(localStorage.getItem('aceRev.rec') || 'null'); if (r && typeof r.wins === 'number') rec = Object.assign(rec, r); } catch (e) {}
+  const saveRec = () => { try { localStorage.setItem('aceRev.rec', JSON.stringify(rec)); } catch (e) {} };
+
+  /* ---------------- title ---------------- */
+  let mode = 'ai', p1Pick = 'vivian', p2Pick = 'random', game = null, uid = 1, selUid = null;
+
+  function renderTitle() {
+    document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    $('p1lbl').textContent = mode === 'ai' ? '選擇你的特務' : '玩家 1 的特務';
+    $('p2lbl').textContent = mode === 'ai' ? '對手' : '玩家 2 的特務';
+    $('agents').innerHTML = CHARACTERS.map(c => `
+      <button class="agent ${c.id === p1Pick ? 'on' : ''}" style="--acc:${c.accent}" data-id="${c.id}">
+        <div class="pt">${c.svg}</div><div><b>${c.name}</b><span>${c.passiveName}</span></div>
+      </button>`).join('');
+    const a = getAgent(p1Pick);
+    $('pdesc').innerHTML = `<b style="color:${a.accent}">【${a.passiveName}】</b>${a.passiveDesc}`;
+    if (mode === 'pvp' && (p2Pick === 'random' || p2Pick === p1Pick)) p2Pick = CHARACTERS.find(c => c.id !== p1Pick).id;
+    const list = (mode === 'ai' ? [{ id: 'random', label: '隨機' }] : []).concat(CHARACTERS.map(c => ({ id: c.id, label: c.name.replace(/「.*」/, '') })));
+    $('oppChips').innerHTML = list.map(i => `<button class="${i.id === p2Pick ? 'on' : ''}" data-id="${i.id}">${i.label}</button>`).join('');
+    $('rec').textContent = rec.wins + rec.losses ? `對 AI 戰績 ${rec.wins} 勝 ${rec.losses} 敗・最佳連勝 ${rec.best}` : '一局約 4–8 分鐘';
+  }
+  $('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SFX.ui(); mode = b.dataset.m; if (mode === 'ai') p2Pick = 'random'; renderTitle(); });
+  $('agents').addEventListener('click', e => { const b = e.target.closest('.agent'); if (!b) return; SFX.ui(); p1Pick = b.dataset.id; renderTitle(); });
+  $('oppChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SFX.ui(); if (mode === 'pvp' && b.dataset.id === p1Pick) return; p2Pick = b.dataset.id; renderTitle(); });
+
+  function codexHtml() {
+    return `<h2>規則與圖鑑</h2>
+      <p>彈巢裝 6 發，實彈與空包隨機排列，每輪開始會公布數量。輪到你時，最多出 2 張戰術牌，然後必須開一槍：</p>
+      <p><b style="color:var(--live)">射對手</b>：實彈造成傷害，然後換對手。<br><b style="color:var(--cyan)">射自己</b>：如果是空包，你再行動一回合；如果是實彈，你受傷並換人。</p>
+      <p>開局擲硬幣決定先手：先手第一回合只能出 1 張牌，後手多拿 1 張牌。</p>
+      <p>裝甲 4 點，先歸零的人輸。打完 6 發會重新裝填，並抽到新的規則事件。雙方裝甲都剩 2 以下，或到第 5 輪，進入<b style="color:var(--live)">決戰時刻</b>。</p>
+      <h3>規則事件</h3><div class="cx">${Object.values(EVENTS).map(e => `<div><b>${e.name}</b>：${e.desc}</div>`).join('')}</div>
+      <h3>戰術牌（手牌上限 5）</h3><div class="cx">${Object.values(CARD_DEFS).map(c => `<div><b style="color:${CAT_COLOR[c.catClass]}">${c.name}</b> ×${c.count}：${c.desc}</div>`).join('')}</div>
+      <h3>特務</h3><div class="cx">${CHARACTERS.map(c => `<div><b style="color:${c.accent}">${c.name}【${c.passiveName}】</b>${c.passiveDesc}</div>`).join('')}</div>
+      <div class="btns"><button class="btn2" data-close>關閉</button></div>`;
+  }
+  function openInfo(html) { $('infoBox').innerHTML = html; $('infoOv').classList.add('on'); }
+  $('infoOv').addEventListener('click', e => { if (e.target.id === 'infoOv' || e.target.closest('[data-close]')) { SFX.ui(); $('infoOv').classList.remove('on'); } });
+  $('rulesBtn').addEventListener('click', () => { SFX.ui(); openInfo(codexHtml()); });
+  $('helpBtn').addEventListener('click', () => { SFX.ui(); openInfo(codexHtml()); });
+
+  const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#00F0FF" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#8396B3" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+  const drawMute = () => $('muteBtn').innerHTML = SFX.muted ? ICON_OFF : ICON_ON;
+  $('muteBtn').addEventListener('click', () => { SFX.toggle(); drawMute(); SFX.ui(); });
+  drawMute();
+
+  let exitArm = null;
+  $('exitBtn').addEventListener('click', () => {
+    if (!exitArm) { $('exitBtn').textContent = '再按一次離開'; $('exitBtn').classList.add('warn'); exitArm = setTimeout(disarmExit, 2200); return; }
+    disarmExit(); toTitle();
+  });
+  function disarmExit() { clearTimeout(exitArm); exitArm = null; $('exitBtn').textContent = '✕'; $('exitBtn').classList.remove('warn'); }
+
+  function toTitle() {
+    if (game) game.ended = true;
+    game = null; stopHeart();
+    document.body.classList.remove('final', 'tense'); $('app').classList.remove('ko');
+    ['resOv', 'curtain', 'infoOv'].forEach(id => $(id).classList.remove('on'));
+    $('arena').classList.remove('on'); $('title').classList.add('on');
+    renderTitle();
+  }
+
+  /* ---------------- cylinder svg ---------------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const chEls = [];
+  (() => {
+    let gr = '';
+    for (let i = 0; i < 6; i++) {
+      const a = (i * 60 - 60) * Math.PI / 180;
+      gr += `<line x1="${128 + 40 * Math.cos(a)}" y1="${128 + 40 * Math.sin(a)}" x2="${128 + 92 * Math.cos(a)}" y2="${128 + 92 * Math.sin(a)}" stroke="rgba(0,240,255,.12)" stroke-width="10" stroke-linecap="round"/>`;
+    }
+    $('grooves').innerHTML = gr;
+    const host = $('chs');
+    for (let i = 0; i < 6; i++) {
+      const a = (i * 60 - 90) * Math.PI / 180, x = 128 + 64 * Math.cos(a), y = 128 + 64 * Math.sin(a);
+      const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'ch');
+      g.innerHTML = `<circle cx="${x}" cy="${y}" r="24" stroke-width="2.5"/><g class="lb"><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Orbitron,Noto Sans TC,sans-serif" font-size="16" font-weight="900"></text><text class="tg" x="${x + 17}" y="${y - 14}" text-anchor="middle" font-size="11" font-weight="900"></text></g>`;
+      host.appendChild(g); chEls.push(g);
+    }
+  })();
+  let rotorDeg = 0;
+  function setRotor(deg, spin = false) {
+    rotorDeg = deg;
+    const r = $('rotor'); r.classList.toggle('spin', spin);
+    r.style.transform = `rotate(${deg}deg)`;
+    chEls.forEach(g => g.querySelector('.lb').style.transform = `rotate(${-deg}deg)`);
+  }
+  function sizeCyl() {
+    const s = $('stage'); if (!s.clientHeight) return;
+    const v = Math.max(120, Math.min(s.clientWidth - 150, s.clientHeight - 10, 300));
+    $('cylw').style.width = $('cylw').style.height = v + 'px';
+  }
+  const ro = new ResizeObserver(sizeCyl); ro.observe($('stage'));
+
+  /* ---------------- match ---------------- */
+  function newPlayer(label, charId) {
+    return { label, charId, hp: 4, hand: [], overcharge: false, doubleTap: false, reflect: 0, drawPenalty: 0, zeroTriggered: false, marcusUsed: false, lastHp: 4 };
+  }
+  function launch() {
+    SFX.unlock(); SFX.ui();
+    let p2 = p2Pick;
+    if (p2 === 'random') { const c = CHARACTERS.filter(c => c.id !== p1Pick); p2 = c[rnd(c.length)].id; }
+    game = {
+      mode, reload: 0, turn: 'p1', first: 'p1', opening: true, extra: false, played: 0, bonus: 0, busy: true, ended: false,
+      cyl: [], idx: 0, spin: 0, deck: [], discard: [], event: 'none', lastEvent: null, final: false,
+      shots: 0, cards: 0, t0: Date.now(), fresh: new Set(),
+      players: { p1: newPlayer(mode === 'ai' ? '你' : '玩家 1', p1Pick), p2: newPlayer(mode === 'ai' ? '賽博 AI' : '玩家 2', p2) }
+    };
+    game.first = game.turn = Math.random() < .5 ? 'p1' : 'p2';
+    Object.values(CARD_DEFS).forEach(d => { for (let i = 0; i < d.count; i++) game.deck.push(d.id); });
+    game.deck = shuffle(game.deck);
+    selUid = null;
+    document.body.classList.remove('final', 'tense'); $('app').classList.remove('ko'); stopHeart();
+    $('resOv').classList.remove('on');
+    $('title').classList.remove('on'); $('arena').classList.add('on');
+    sizeCyl(); setRotor(0);
+    render();
+    (async () => {
+      const g = game;
+      await doReload(true);
+      if (g !== game) return;
+      const fp = game.players[game.first], sp = game.players[game.first === 'p1' ? 'p2' : 'p1'];
+      draw(game.first === 'p1' ? 'p2' : 'p1');
+      render();
+      SFX.cock(); big(`擲硬幣：${fp.label}先手（後手 ${sp.label}多拿 1 張牌）`, 'y');
+      await nap(1700);
+      game.busy = false;
+      if (game.mode === 'pvp') openCurtain(game.first);
+      else if (game.first === 'p2') aiTurn();
+      else { render(); ticker('你先手：第一回合只能出 1 張牌', 'y'); }
+    })();
+  }
+  $('goBtn').addEventListener('click', launch);
+  $('againBtn').addEventListener('click', launch);
+  $('menuBtn').addEventListener('click', () => { SFX.ui(); toTitle(); });
+
+  function draw(who, bypass = false) {
+    const p = game.players[who];
+    if (!bypass && p.hand.length >= 5) return null;
+    if (!game.deck.length) { if (!game.discard.length) return null; game.deck = shuffle(game.discard); game.discard = []; }
+    const c = { uid: uid++, id: game.deck.pop(), locked: false };
+    p.hand.push(c); game.fresh.add(c.uid);
+    return c;
+  }
+  const limit = () => (game.opening || game.event === 'quick' ? 1 : 2) + game.bonus;
+  const dmgFor = (shooter, remBefore) => {
+    let d = 1;
+    if (shooter.overcharge) d++;
+    if (shooter.charId === 'leo' && remBefore <= 2) d++;
+    if (game.event === 'blood') d++;
+    if (game.final) d++;
+    return d;
+  };
+
+  let heartT = null;
+  function startHeart() { stopHeart(); heartT = setInterval(() => { if (game && !game.ended) SFX.heart(.5); }, 1100); }
+  function stopHeart() { clearInterval(heartT); heartT = null; }
+
+  async function banner(kicker, name, desc, fin = false) {
+    const e = $('evt');
+    $('evK').textContent = kicker; $('evN').textContent = name; $('evD').textContent = desc;
+    e.className = ''; void e.offsetWidth; e.className = 'on' + (fin ? ' fin' : '');
+    if (fin) { SFX.finale(); shake(14, 700); flash('rgba(255,0,85,.5)', 600); buzz([60, 60, 120]); } else SFX.sting();
+    await nap(1900);
+    e.className = '';
+  }
+
+  async function checkFinal() {
+    if (!game || game.final || game.ended) return;
+    const { p1, p2 } = game.players;
+    if ((p1.hp <= 2 && p2.hp <= 2) || game.reload >= 5) {
+      game.final = true; game.event = 'final';
+      document.body.classList.add('final');
+      render();
+      await banner('最後一戰', EVENTS.final.name, EVENTS.final.desc, true);
+      startHeart();
+    }
+  }
+
+  async function doReload(initial = false) {
+    const g = game;
+    game.reload++; game.idx = 0;
+    if (!initial) await checkFinal();
+    if (g !== game || game.ended) return;
+    let ev;
+    if (game.final) ev = 'final';
+    else if (initial) ev = 'none';
+    else { const pool = EVENT_POOL.filter(e => e !== game.lastEvent); ev = pool[rnd(pool.length)]; }
+    game.event = ev; if (ev !== 'final') game.lastEvent = ev;
+    const dist = game.final ? [[3, 3], [4, 2]] : [[3, 3], [3, 3], [2, 4], [4, 2]];
+    const [L, B] = dist[rnd(dist.length)];
+    game.cyl = shuffle([...Array(L).fill('live'), ...Array(B).fill('blank')]).map(type => ({ type, spent: false, pub: false, known: { p1: false, p2: false } }));
+    Object.values(game.players).forEach(p => { p.zeroTriggered = false; });
+    game.spin = Math.ceil(rotorDeg / 360) * 360 + 360; setRotor(game.spin, true);
+    chEls.forEach((el, i) => { el.classList.remove('ld'); void el.getBoundingClientRect(); el.style.animationDelay = (i * .07) + 's'; });
+    render();
+    chEls.forEach(el => el.classList.add('ld'));
+    SFX.reload();
+    const [cx, cy] = FX.at($('cylw')); FX.ring(cx, cy, '#FCEE0A', 7);
+    const base = initial ? 3 : (game.final ? 1 : 2) + (ev === 'supply' ? 2 : 0);
+    ['p1', 'p2'].forEach(w => {
+      const p = game.players[w], n = Math.max(0, base - p.drawPenalty);
+      p.drawPenalty = 0;
+      for (let i = 0; i < n; i++) draw(w);
+      if (p.charId === 'vivian') game.cyl[0].known[w] = true;
+    });
+    render();
+    const countTxt = ev === 'blackout' ? '數量未知' : `${L} 實彈・${B} 空包`;
+    if (ev === 'final') { if (!initial) big(`決戰裝填：${countTxt}`, 'r'); await nap(900); }
+    else await banner(`第 ${game.reload} 輪・${countTxt}`, EVENTS[ev].name, EVENTS[ev].desc);
+    if (g !== game) return;
+    ticker(`第 ${game.reload} 輪：${countTxt}`, 'y');
+    render();
+  }
+
+  /* ---------------- cards ---------------- */
+  async function activate(who, cardUid) {
+    if (!game || game.ended) return false;
+    const me = game.players[who], ok = who === 'p1' ? 'p2' : 'p1', opp = game.players[ok];
+    const i = me.hand.findIndex(c => c.uid === cardUid);
+    if (i < 0) return false;
+    const card = me.hand[i];
+    if (card.locked || game.played >= limit()) return false;
+    if (card.id === 'allin' && me.hp < 2) { if (isViewer(who)) big('裝甲不足，無法孤注一擲', 'r'); return false; }
+    me.hand.splice(i, 1); game.discard.push(card.id); game.played++; game.cards++;
+    const cur = game.cyl[game.idx], def = CARD_DEFS[card.id], seen = isViewer(who);
+    const meEl = stripOf(who), oppEl = stripOf(ok), [cx, cy] = FX.at($('cylw'));
+    SFX.card(); buzz(15);
+    if (!seen) big(`${me.label} 使用【${def.name}】`);
+    switch (card.id) {
+      case 'xray':
+        cur.known[who] = true;
+        if (seen) { big(`透視：下一發是${cur.type === 'live' ? '實彈' : '空包'}`, cur.type === 'live' ? 'r' : ''); FX.ring(cx, cy, '#00F0FF', 4); }
+        ticker(`${me.label} 用透視鏡看了下一發`);
+        break;
+      case 'sonar': {
+        const pool = []; for (let k = game.idx + 1; k < 6; k++) if (!game.cyl[k].pub) pool.push(k);
+        const t = pool.length ? pool[rnd(pool.length)] : game.idx, ch = game.cyl[t];
+        ch.pub = true; ch.known.p1 = ch.known.p2 = true;
+        const n = t - game.idx + 1;
+        big(`聲納：第 ${n} 順位是${ch.type === 'live' ? '實彈' : '空包'}`, ch.type === 'live' ? 'r' : '');
+        FX.ring(cx, cy, '#00F0FF', 5); setTimeout(() => FX.ring(cx, cy, '#00F0FF', 5), 180);
+        ticker(`聲納公開：從現在算第 ${n} 發是${ch.type === 'live' ? '實彈' : '空包'}`, 'c');
+        break;
+      }
+      case 'flip':
+        cur.type = cur.type === 'live' ? 'blank' : 'live'; cur.pub = false; cur.known[ok] = false;
+        if (seen && cur.known[who]) big(`反轉！下一發變成${cur.type === 'live' ? '實彈' : '空包'}`, 'y');
+        else if (seen) big('已秘密反轉下一發', 'y');
+        FX.burst(cx, cy, '#FCEE0A', 24, 6);
+        ticker(`${me.label} 秘密反轉了下一發`, 'y');
+        break;
+      case 'eject': {
+        SFX.eject(); cur.spent = true; cur.pub = true; game.idx++;
+        FX.shell(cx, cy); FX.burst(cx, cy, cur.type === 'live' ? '#FF0055' : '#00F0FF', 22, 6);
+        big(`退出一顆${cur.type === 'live' ? '實彈' : '空包'}`, cur.type === 'live' ? 'r' : '');
+        ticker(`${me.label} 退膛：${cur.type === 'live' ? '實彈' : '空包'}`, cur.type === 'live' ? 'r' : 'c');
+        render(); await nap(500);
+        if (game.idx >= 6) { game.busy = true; await doReload(); if (game && !game.ended) game.busy = false; }
+        break;
+      }
+      case 'spin': {
+        const rem = game.cyl.slice(game.idx), mix = shuffle(rem.map(c => c.type));
+        rem.forEach((c, k) => { c.type = mix[k]; c.pub = false; c.known.p1 = c.known.p2 = false; });
+        rem[0].known[who] = true; draw(who);
+        game.spin += 720; SFX.spin(12);
+        setRotor(rotorDeg + 720, true);
+        ticker(`${me.label} 洗亂了彈巢並偷看了下一發`, 'y');
+        if (seen) setTimeout(() => big(`洗巢後偷看：下一發是${rem[0].type === 'live' ? '實彈' : '空包'}`, rem[0].type === 'live' ? 'r' : ''), 650);
+        await nap(700);
+        break;
+      }
+      case 'overcharge': me.overcharge = true; popAt(meEl, '過載！', 'y'); ticker(`${me.label} 過載槍管：下發實彈傷害 +1`, 'r'); break;
+      case 'doubletap': me.doubleTap = true; popAt(meEl, '雙連發', 'y'); ticker(`${me.label} 這回合會連開兩槍`, 'r'); break;
+      case 'kevlar': {
+        SFX.heal(); const b = me.hp; if (me.hp < 4) me.hp++;
+        if (b === 1) draw(who);
+        popAt(meEl, '+1', 'g'); FX.burst(...FX.at(meEl), '#00FF9D', 20, 5);
+        ticker(`${me.label} 防彈插板：裝甲 ${b} → ${me.hp}${b === 1 ? '，再抽 1 張' : ''}`, 'c');
+        break;
+      }
+      case 'emp': {
+        SFX.emp(); const un = opp.hand.filter(c => !c.locked);
+        if (un.length) { un[rnd(un.length)].locked = true; popAt(oppEl, '鎖定！', 'y'); ticker(`${me.label} 電磁干擾：鎖住對手 1 張牌`, 'y'); }
+        else ticker(`${me.label} 電磁干擾落空`);
+        shake(4, 200);
+        break;
+      }
+      case 'steal':
+        if (opp.hand.length) {
+          const s = opp.hand.splice(rnd(opp.hand.length), 1)[0]; s.locked = false;
+          if (me.hand.length < 5) { me.hand.push(s); game.fresh.add(s.uid); } else game.discard.push(s.id);
+          ticker(`${me.label} 順手牽羊${seen || game.mode === 'pvp' ? `：拿走了【${CARD_DEFS[s.id].name}】` : ''}`, 'y');
+          if (who === 'p2' && game.mode === 'ai') big(`AI 偷走你的【${CARD_DEFS[s.id].name}】`, 'r');
+        } else { draw(who); ticker(`${me.label} 順手牽羊：對手沒牌，改抽 1 張`); }
+        break;
+      case 'reflect': me.reflect = 2; SFX.reflect(); popAt(meEl, '力場展開', 'y'); ticker(`${me.label} 架起反彈力場`, 'y'); break;
+      case 'allin':
+        me.hp--; game.bonus += 2; draw(who); draw(who);
+        SFX.live(); shake(6, 260); popAt(meEl, '-1', ''); FX.burst(...FX.at(meEl), '#FF0055', 16, 5);
+        ticker(`${me.label} 孤注一擲：扣 1 裝甲，抽 2 張，多出 2 張牌`, 'r');
+        break;
+    }
+    selUid = null;
+    render();
+    return true;
+  }
+
+  /* ---------------- firing ---------------- */
+  function isViewer(who) { return game.mode === 'pvp' ? who === game.turn : who === 'p1'; }
+  function viewerKey() { return game.mode === 'pvp' ? game.turn : 'p1'; }
+  function stripOf(who) { return who === viewerKey() ? $('fBot') : $('fTop'); }
+
+  async function fire(sk, tk) {
+    const g = game;
+    game.busy = true; selUid = null; render();
+    const sh = game.players[sk];
+    const total = sh.doubleTap && tk !== sk ? 2 : 1; sh.doubleTap = false;
+    let allBlank = true, fired = 0;
+    for (let n = 0; n < total; n++) {
+      if (game !== g || game.ended || game.idx >= 6) break;
+      if (n > 0) { if (allBlank) break; big('雙連發！追加一槍', 'r'); await nap(500); }
+      const tEl = stripOf(tk), up = tEl === $('fTop');
+      $('beam').className = 'beam ' + (up ? 'up' : 'dn');
+      document.body.classList.add('tense'); $('stage').classList.add('tense');
+      ticker(`${sh.label} 瞄準${sk === tk ? '自己' : game.players[tk].label}……`, up ? 'r' : 'c');
+      SFX.cock();
+      game.spin += 360; setRotor(-(game.idx * 60) + game.spin, true); SFX.spin(9);
+      await nap(380); SFX.heart(.8); buzz(20);
+      await nap(420); SFX.heart(1); buzz(25);
+      await nap(380);
+      const remBefore = 6 - game.idx, shell = game.cyl[game.idx];
+      shell.spent = true; shell.pub = true; game.idx++; game.shots++; fired++;
+      $('beam').className = 'beam';
+      document.body.classList.remove('tense'); $('stage').classList.remove('tense');
+      const [cx, cy] = FX.at($('cylw'));
+      if (shell.type === 'live') {
+        allBlank = false;
+        let dmg = n > 0 ? 1 : dmgFor(sh, remBefore); sh.overcharge = false;
+        let vk = tk;
+        if (tk !== sk && game.players[tk].reflect) {
+          game.players[tk].reflect = 0; vk = sk; dmg = 1;
+          SFX.reflect(); big('反彈力場！擋下並反彈 1 點', 'y');
+        }
+        const v = game.players[vk], vEl = stripOf(vk);
+        let marcus = false;
+        if (v.charId === 'marcus' && !v.marcusUsed) { v.marcusUsed = true; dmg = 1; marcus = true; }
+        // hit-stop
+        flash('#fff', 90); SFX.live(); await nap(110);
+        flash('rgba(255,0,85,.7)', 380);
+        v.hp = Math.max(0, v.hp - dmg);
+        shake(10 + dmg * 5, 480); buzz([90, 40, 60]);
+        FX.burst(cx, cy, '#FF0055', 40, 10); FX.shell(cx, cy);
+        const [vx, vy] = FX.at(vEl);
+        FX.burst(vx, vy, '#FF0055', 34, 9); FX.burst(vx, vy, '#FCEE0A', 14, 6); FX.ring(vx, vy, '#FF0055', 9);
+        popAt(vEl, `-${dmg}`);
+        ticker(`實彈命中${vk === sk ? (tk === sk ? '自己' : '自己（反彈）') : v.label}！-${dmg} 裝甲`, 'r');
+        if (marcus) { v.hand.push({ uid: uid++, id: 'kevlar', locked: false }); setTimeout(() => popAt(vEl, '反應裝甲', 'y'), 350); }
+        render();
+        await nap(850);
+        if (v.hp <= 0) { await finish(vk === 'p1' ? 'p2' : 'p1'); return; }
+        await checkFinal();
+        if (game !== g) return;
+      } else {
+        if (sh.overcharge) {
+          sh.overcharge = false;
+          if (sh.hand.length) { const lost = sh.hand.splice(rnd(sh.hand.length), 1)[0]; game.discard.push(lost.id); setTimeout(() => popAt(stripOf(sk), '過載反噬：棄 1 張', 'y'), 250); }
+        }
+        SFX.blank(); flash('rgba(0,240,255,.25)', 260); buzz(12);
+        FX.ring(cx, cy, '#00F0FF', 5); FX.burst(cx, cy, '#00F0FF', 14, 4);
+        popAt($('cylw'), '咔…空包', 'c');
+        ticker(`空包彈。${sk === tk ? sh.label + '安全了' : game.players[tk].label + '逃過一劫'}`, 'c');
+        if (sk === tk && game.event === 'gamble' && sh.hp < 4) { sh.hp++; setTimeout(() => popAt(stripOf(sk), '+1', 'g'), 300); }
+        render();
+        await nap(750);
+      }
+    }
+    if (game !== g || game.ended) return;
+    sh.hand.forEach(c => c.locked = false);
+    if (game.idx >= 6) { await nap(300); await doReload(); if (game !== g || game.ended) return; }
+    game.played = 0; game.bonus = 0;
+    if (sk === tk && allBlank && fired > 0) {
+      game.extra = true; game.opening = false;
+      big(`${sh.label} 再行動一回合！`, 'y');
+      if (sh.charId === 'zero' && !sh.zeroTriggered) { sh.zeroTriggered = true; draw(sk); }
+      game.busy = false; render();
+      if (game.mode === 'ai' && game.turn === 'p2') aiTurn();
+    } else {
+      game.turn = sk === 'p1' ? 'p2' : 'p1'; game.extra = false; game.busy = false; game.opening = false;
+      Object.values(game.players).forEach(p => { if (p.reflect > 0) p.reflect--; });
+      if (game.mode === 'pvp') { render(); openCurtain(game.turn); }
+      else { render(); if (game.turn === 'p2') aiTurn(); else ticker('你的回合', 'y'); }
+    }
+  }
+
+  function openCurtain(k) {
+    game.busy = true; render();
+    $('curT').textContent = `把手機交給${game.players[k].label}`;
+    $('curtain').classList.add('on');
+  }
+  $('curBtn').addEventListener('click', () => { SFX.ui(); $('curtain').classList.remove('on'); if (game) { game.busy = false; render(); ticker(`${game.players[game.turn].label}的回合`, 'y'); } });
+
+  /* ---------------- AI ---------------- */
+  async function aiTurn(who = 'p2') {
+    const oth = who === 'p1' ? 'p2' : 'p1';
+    const g = game;
+    if (!game || game.ended || game.turn !== who) return;
+    game.busy = true; render(); ticker('賽博 AI 計算中……');
+    await nap(800);
+    const ai = game.players[who], opp = game.players[oth];
+    const look = () => {
+      const ch = game.cyl[game.idx]; if (!ch) return { known: null, prob: .5, rem: 0 };
+      const rem = game.cyl.slice(game.idx), rl = rem.filter(c => c.type === 'live').length;
+      const known = (ch.known[who] || ch.pub) ? ch.type : null;
+      return { known, prob: known ? (known === 'live' ? 1 : 0) : rl / rem.length, rem: rem.length };
+    };
+    for (let step = 0; step < 4; step++) {
+      if (game !== g || game.ended || game.played >= limit()) break;
+      const { known, prob, rem } = look();
+      const pl = ai.hand.filter(c => !c.locked), f = id => pl.find(c => c.id === id);
+      let pick = null;
+      const chx = game.cyl[game.idx];
+      if (ai.hp <= 2) pick = f('kevlar');
+      if (!pick && chx && chx.known[oth] && !chx.known[who]) pick = f('spin');
+      if (!pick && !known && prob > .3 && prob < .7 && Math.random() < .5) pick = f('spin');
+      if (!pick && !known) pick = f('xray');
+      if (!pick && !ai.reflect && (ai.hp <= 2 || Math.random() < .35)) pick = f('reflect');
+      if (!pick && ai.hp >= 3 && ai.hand.length <= 3 && Math.random() < .6) pick = f('allin');
+      if (!pick && opp.hand.length) pick = f('steal') || f('emp');
+      if (!pick && !ai.overcharge && prob >= .65) pick = f('overcharge');
+      if (!pick && known === 'blank' && (ai.overcharge || opp.hp <= 2)) pick = f('flip');
+      if (!pick && rem > 1 && !known) pick = f('sonar');
+      if (!pick && !ai.doubleTap && rem >= 2 && prob >= .5) pick = f('doubletap');
+      if (!pick && known === 'blank' && rem > 2 && Math.random() < .35) pick = f('eject');
+      if (!pick) break;
+      const okk = await activate(who, pick.uid);
+      if (!okk) break;
+      await nap(900);
+    }
+    if (game !== g || game.ended) return;
+    const { known, prob } = look();
+    let t = oth;
+    if (known === 'blank' && !ai.doubleTap && !ai.overcharge) t = who;
+    else if (known === 'live') t = oth;
+    else if (prob <= .34 && !ai.doubleTap && !ai.overcharge) t = who;
+    if (opp.reflect && known !== 'live') t = prob <= .5 ? who : oth;
+    await fire(who, t);
+  }
+
+  /* ---------------- end ---------------- */
+  async function finish(wk) {
+    game.ended = true; game.busy = false; stopHeart();
+    $('app').classList.add('ko');
+    render();
+    await nap(1100);
+    const w = game.players[wk], secs = Math.round((Date.now() - game.t0) / 1000);
+    const box = $('resBox'); let lose = false;
+    if (game.mode === 'ai') {
+      if (wk === 'p1') { rec.wins++; rec.streak++; rec.best = Math.max(rec.best, rec.streak); SFX.win(); $('resK').textContent = '勝利'; $('resH').textContent = '完美清算！'; $('resP').textContent = `你用【${getAgent(w.charId).name}】擊倒了賽博 AI，剩下 ${w.hp} 點裝甲。`; }
+      else { lose = true; rec.losses++; rec.streak = 0; SFX.lose(); $('resK').textContent = '敗北'; $('resH').textContent = '裝甲歸零……'; $('resP').textContent = '彈巢從不說謊。再來一局，討回來！'; }
+      saveRec();
+      $('resRec').textContent = `戰績 ${rec.wins} 勝 ${rec.losses} 敗・目前連勝 ${rec.streak}・最佳 ${rec.best}`;
+    } else {
+      SFX.win(); $('resK').textContent = '對決結束'; $('resH').textContent = `${w.label} 獲勝！`;
+      $('resP').textContent = `【${getAgent(w.charId).name}】笑到了最後。`; $('resRec').textContent = '';
+    }
+    box.classList.toggle('lose', lose);
+    $('sR').textContent = game.reload; $('sS').textContent = game.shots; $('sC').textContent = game.cards;
+    $('sT').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+    $('app').classList.remove('ko');
+    document.body.classList.remove('final');
+    $('resOv').classList.add('on');
+  }
+
+  /* ---------------- render ---------------- */
+  function strip(el, key, side) {
+    const p = game.players[key], a = getAgent(p.charId);
+    el.style.setProperty('--acc', a.accent);
+    el.classList.toggle('act', game.turn === key && !game.ended);
+    let pips = '';
+    for (let i = 1; i <= 4; i++) {
+      let c = 'pip';
+      if (i > p.hp) c += (i <= p.lastHp ? ' shatter' : ' off');
+      else if (p.hp === 1) c += ' crit';
+      pips += `<i class="${c}"></i>`;
+    }
+    p.lastHp = p.hp;
+    const bf = [];
+    if (p.overcharge) bf.push('<span class="bf r">過載 +1</span>');
+    if (p.doubleTap) bf.push('<span class="bf r">雙連發</span>');
+    if (p.reflect) bf.push('<span class="bf">反彈力場</span>');
+    if (p.drawPenalty) bf.push(`<span class="bf">下輪少抽 ${p.drawPenalty}</span>`);
+    if (p.charId === 'marcus' && !p.marcusUsed) bf.push('<span class="bf c">反應裝甲待機</span>');
+    const right = side === 'top'
+      ? `<div class="backs">${p.hand.map(c => `<i class="back ${c.locked ? 'lk' : ''}"></i>`).join('')}</div>`
+      : `<div class="who" style="text-align:right">出牌<br><b style="font:900 16px var(--mono);color:#fff">${game.played}/${limit()}</b></div>`;
+    el.innerHTML = `<div class="pt" data-info="${key}">${a.svg}</div>
+      <div><div class="who">${p.label}${game.turn === key && !game.ended ? (game.extra ? '・再一回合' : '・行動中') : ''}</div><div class="nm">${a.name}</div><div class="pips">${pips}</div>${bf.length ? `<div class="buffs">${bf.join('')}</div>` : ''}</div>
+      ${right}`;
+  }
+  function render() {
+    if (!game) return;
+    const vk = viewerKey(), ok = vk === 'p1' ? 'p2' : 'p1';
+    strip($('fTop'), ok, 'top'); strip($('fBot'), vk, 'bot');
+    $('rdChip').textContent = `第 ${game.reload} 輪`;
+    $('evChip').textContent = EVENTS[game.event].name;
+    // cylinder
+    if (!$('rotor').classList.contains('spin') || !game.busy) setRotor(-(game.idx * 60) + game.spin, $('rotor').classList.contains('spin') && game.busy);
+    for (let i = 0; i < 6; i++) {
+      const ch = game.cyl[i], el = chEls[i], c = el.querySelector('circle'), [t, tg] = el.querySelectorAll('text');
+      if (!ch) { c.setAttribute('fill', '#0A101F'); c.setAttribute('stroke', 'rgba(0,240,255,.4)'); t.textContent = ''; tg.textContent = ''; continue; }
+      let fill = '#0A101F', st = 'rgba(0,240,255,.5)', lb = '', col = '#7F93B0', tag = '';
+      const isNext = i === game.idx;
+      if (ch.spent) { fill = ch.type === 'live' ? 'rgba(255,0,85,.22)' : 'rgba(0,240,255,.14)'; st = ch.type === 'live' ? '#FF0055' : '#00F0FF'; lb = '✕'; col = st; }
+      else if (ch.pub || ch.known[vk]) { fill = ch.type === 'live' ? '#FF0055' : '#00F0FF'; st = ch.pub ? '#fff' : '#FCEE0A'; lb = ch.type === 'live' ? '實' : '空'; col = ch.type === 'live' ? '#fff' : '#06080F'; tag = ch.pub ? '公開' : '你知道'; }
+      else { lb = isNext ? '?' : ''; col = '#FCEE0A'; }
+      c.setAttribute('fill', fill); c.setAttribute('stroke', isNext ? '#FCEE0A' : st);
+      t.textContent = lb; t.setAttribute('fill', col);
+      tg.textContent = tag; tg.setAttribute('fill', ch.pub ? '#fff' : '#FCEE0A'); tg.setAttribute('font-size', tag.length > 2 ? 9 : 10);
+      el.classList.toggle('nx', isNext && !ch.spent);
+    }
+    const rem = game.cyl.slice(game.idx), rl = rem.filter(c => c.type === 'live').length;
+    const dark = game.event === 'blackout';
+    $('cL').textContent = dark ? '?' : rl; $('cB').textContent = dark ? '?' : rem.length - rl;
+    $('cD').textContent = dmgFor(game.players[game.turn], rem.length);
+    // fire buttons
+    const myTurn = game.turn === vk, can = myTurn && !game.busy && !game.ended && (game.mode === 'pvp' || vk === 'p1');
+    $('fireOpp').disabled = $('fireSelf').disabled = !can;
+    // hand
+    const hand = game.players[vk].hand, canPlay = can && game.played < limit();
+    if (selUid && !hand.find(c => c.uid === selUid)) selUid = null;
+    $('hand').innerHTML = hand.length ? hand.map(c => {
+      const d = CARD_DEFS[c.id], cls = ['cd'];
+      if (c.uid === selUid) cls.push('sel');
+      if (c.locked) cls.push('lk'); else if (!canPlay) cls.push('dim');
+      if (game.fresh.has(c.uid)) cls.push('new');
+      return `<button class="${cls.join(' ')}" style="--cc:${CAT_COLOR[d.catClass]}" data-uid="${c.uid}">${d.iconSvg}<span>${d.name}</span></button>`;
+    }).join('') : '<div class="empty">沒有手牌，直接扣扳機吧</div>';
+    game.fresh.clear();
+    const sel = hand.find(c => c.uid === selUid);
+    if (sel) {
+      const d = CARD_DEFS[sel.id];
+      $('tipT').innerHTML = `<b>${d.name}</b>　${d.desc}`;
+      $('useBtn').style.display = ''; $('useBtn').disabled = !canPlay || sel.locked;
+      $('useBtn').textContent = sel.locked ? '鎖定中' : (game.played >= limit() ? '已達上限' : '使用');
+    } else {
+      $('useBtn').style.display = 'none';
+      $('tipT').innerHTML = !myTurn || (game.mode === 'ai' && vk !== 'p1') ? '對手行動中……' : (hand.length ? `點一張牌看說明，再按「使用」。本回合還能出 <b>${Math.max(0, limit() - game.played)}</b> 張，最後一定要開一槍。` : '這回合只能賭了：選擇開槍目標。');
+    }
+  }
+
+  $('hand').addEventListener('click', e => {
+    const b = e.target.closest('.cd'); if (!b || !game) return;
+    const u = +b.dataset.uid;
+    if (selUid === u && !$('useBtn').disabled) { useSel(); return; }
+    SFX.tick(); selUid = u; render();
+  });
+  async function useSel() {
+    if (!game || game.busy || !selUid) return;
+    const k = viewerKey(); if (game.turn !== k) return;
+    game.busy = true;
+    const done = await activate(k, selUid);
+    if (game && !game.ended) { game.busy = false; render(); }
+    return done;
+  }
+  $('useBtn').addEventListener('click', useSel);
+  $('fireOpp').addEventListener('click', () => { if (game && !game.busy && !game.ended) { SFX.unlock(); const s = game.turn; fire(s, s === 'p1' ? 'p2' : 'p1'); } });
+  $('fireSelf').addEventListener('click', () => { if (game && !game.busy && !game.ended) { SFX.unlock(); const s = game.turn; fire(s, s); } });
+  $('arena').addEventListener('click', e => {
+    const p = e.target.closest('[data-info]'); if (!p || !game) return;
+    const pl = game.players[p.dataset.info], a = getAgent(pl.charId);
+    SFX.ui();
+    openInfo(`<h2 style="color:${a.accent}">${a.name}</h2><p><b>【${a.passiveName}】</b>${a.passiveDesc}</p><p>裝甲 ${pl.hp}/4・手牌 ${pl.hand.length}/5</p><div class="btns"><button class="btn2" data-close>關閉</button></div>`);
+  });
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault());
+
+  renderTitle();
+  window.__ace = { get game() { return game; }, fire: (a, b) => fire(a, b), launch, ai: w => aiTurn(w) };
+}
+</script>
+</body></html>

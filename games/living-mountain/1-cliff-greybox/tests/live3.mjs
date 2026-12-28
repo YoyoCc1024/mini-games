@@ -1,0 +1,5 @@
+// 用真的鍵盤滑鼠玩第 3 步：從 P5 看到細流開始往上爬，穿過水簾，被豎井的水托到上面
+import { live, drive } from './live.mjs'; const L = await live({ w: 480, h: 270 });
+await L.p.evaluate(() => { const s = gb.sim, m = s.me; m.x = -2; m.y = 31.6; m.z = 1.2; s.mt.start('fall'); s.mt.ev.t = 2; });
+const path = [{ walk: 1, x: -1.7, z: 1.0 }, { x: -1.6, y: 40 }, { x: 0, y: 40.1, top: 1 }, { walk: 1, x: 1.1, z: .3 }, { until: 'mass', max: 20 }, { walk: 1, x: 3.4, z: -.6 }, { walk: 1, x: 4.4, z: -2.4 }, { walk: 1, x: 4.6, z: -4.4 }, { walk: 1, x: 4.6, z: -6.3 }, { float: 1 }, { walk: 1, x: 9, z: -6.3 }, { walk: 1, x: 11.6, z: -6 }, { walk: 1, x: 11.6, z: 1 }];
+const r = await drive(L, `gb.bot = new Bot(gb.sim, ${JSON.stringify(path)}, { live: true, still: false }); gb.bot.inp.yaw = gb.inp.yaw; gb.bot.inp.pitch = gb.inp.pitch;`, 75, 4); console.log('t', r.t.toFixed(1), 'wp', r.wp + '/' + r.n, 'at', r.x.toFixed(1), r.y.toFixed(1), 'st', r.st.toFixed(0), 'hz', r.hz.toFixed(0), r.log.join(' | ')); await L.p.screenshot({ path: '/tmp/shots/live3.png' }); await L.b.close();

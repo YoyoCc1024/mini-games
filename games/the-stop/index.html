@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>停擺</title>
+<meta name="claude:search" content="停擺是一款俯視角 3D 動作冒險遊戲。煙火祭當晚浮空鐘城的時間停止，玩家操作發條人偶滴答，用揮擊、閃避、齒輪回旋、停擺和逆轉戰鬥與解謎，奪回鐘心齒輪。低多邊形夜景、凍結在半空的煙火，手機和電腦都能玩。類似俯視角動作冒險與解謎遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="stopOverlay"></div>
+<div id="hurtOverlay"></div>
+
+<div id="hud" class="hide">
+  <div class="tl">
+    <div id="hearts"></div>
+    <div id="energy"><i></i><b></b></div>
+    <div id="sand"><span class="sandIcon"></span><span id="sandN">0</span></div>
+  </div>
+  <div class="tr">
+    <div id="memN" class="hide"><span class="memIcon"></span><span id="memV">0/12</span></div>
+    <button id="pauseBtn" aria-label="暫停">❚❚</button>
+  </div>
+  <div id="slots"></div>
+  <div id="bossBar" class="hide"><div class="bn"></div><div class="bb"><i></i></div></div>
+</div>
+
+<div id="prompt" class="hide"></div>
+<div id="hint" class="hide"></div>
+<div id="toast" class="hide"><small></small><b></b></div>
+<div id="dialog" class="hide"><div class="who"></div><div class="txt"></div><div class="more">▼</div></div>
+<div id="subtitle" class="hide"></div>
+
+<div id="touch">
+  <div id="stickZone"></div>
+  <div id="stickBase"><div id="stickKnob"></div></div>
+  <div id="btns">
+    <button data-act="attack" class="b-attack">攻擊</button>
+    <button data-act="dodge" class="b-dodge">閃避</button>
+    <button data-act="gear" class="b-gear">齒輪</button>
+    <button data-act="stop" class="b-stop">停擺</button>
+    <button data-act="rewind" class="b-rewind">逆轉</button>
+  </div>
+</div>
+
+<div id="menu" class="hide"></div>
+<div id="fade"></div>
+<div id="rotHint">把手機橫過來玩，畫面會更大</div>
+<div id="boot">
+  <div class="bootIn">
+    <h1>停擺</h1>
+    <p id="bootMsg">載入中…</p>
+    <div class="bar"><i id="bootBar"></i></div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

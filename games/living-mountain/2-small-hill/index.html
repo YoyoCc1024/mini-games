@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>活著的山 試爬小山</title>
+<meta name="claude:search" content="第一人稱爬山遊戲的地形試玩版，灰色岩石。用鍵盤和滑鼠爬一座約 23 公尺高的小山，有溝谷、岩脊、山洞、獨立岩柱和外傾岩壁，每一面岩石都能抓；山會大震動，把站著的人拋離地面。Greybox first-person climbing prototype with full 3D terrain.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/game.css">
+</head><body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <i id="dot"></i>
+  <p id="hint"></p>
+  <p id="why" role="status"></p>
+  <div id="stam" aria-label="體力"><b></b><s></s></div>
+</div>
+<section id="start" class="sheet"><div>
+  <h1>活著的山</h1>
+  <p class="sub">試爬小山</p>
+  <ul class="keys">
+    <li><kbd>滑鼠</kbd><span>看</span></li>
+    <li><kbd>W A S D</kbd><span>走、爬</span></li>
+    <li><kbd>左鍵</kbd><span>按住就抓緊（Shift 也可以）</span></li>
+    <li><kbd>空白鍵</kbd><span>跳（往你看的方向）</span></li>
+  </ul>
+  <p class="sub">每一面岩石都能抓，外傾的、洞頂的也可以。</p>
+  <button id="go" disabled>載入中</button>
+  <p id="nomouse" hidden>要用電腦的鍵盤和滑鼠才能玩。</p>
+  <p id="fail" hidden>這個瀏覽器沒有開啟 3D 顯示（WebGL），換 Chrome、Edge 或 Safari 的新版再試。</p>
+</div></section>
+<section id="pause" class="sheet" hidden><div>
+  <h2>暫停</h2>
+  <div class="row"><button id="resume">繼續</button><button id="again" class="quiet">從山腳重來</button></div>
+  <h3>大震動的感覺</h3>
+  <div class="ticks">
+    <label class="tick"><input id="hSnd" type="checkbox">新的聲音</label>
+    <label class="tick"><input id="hHit" type="checkbox">撞擊的份量</label>
+    <label class="tick"><input id="hHand" type="checkbox">手和布條受力</label>
+    <label class="tick"><input id="hMove" type="checkbox">操作變重變輕</label>
+    <label class="tick"><input id="hLight" type="checkbox">光影掃過岩壁</label>
+    <label class="tick"><input id="hRock" type="checkbox">真的磨石錄音</label>
+  </div>
+  <div class="row"><button id="callH" class="quiet">馬上來一次大震動</button></div>
+  <label>滑鼠靈敏度<input id="sens" type="range" min="0.3" max="2.5" step="0.05"></label>
+  <label>視野<input id="fov" type="range" min="58" max="92" step="1"></label>
+  <label>音量<input id="vol" type="range" min="0" max="1" step="0.05"></label>
+  <label><span>鏡頭晃動 <span id="shakeV"></span></span><input id="shake" type="range" min="0" max="2" step="0.05"></label>
+  <label>震動力道<input id="heave" type="range" min="0.4" max="1.4" step="0.05"></label>
+  <label class="tick"><input id="motion" type="checkbox">鏡頭跟著身體晃動</label>
+  <label class="tick"><input id="toggle" type="checkbox">點一下抓緊，再點一下放開</label>
+  <label class="tick"><input id="raw" type="checkbox"><span id="rawT">滑鼠不經過系統加速</span></label>
+  <p id="same" class="sub"></p>
+  <p id="fps" class="sub"></p>
+</div></section>
+<section id="end" class="sheet" hidden><div>
+  <h2>到頂了</h2>
+  <dl id="score"></dl>
+  <div class="row"><button id="more">再爬一次</button><button id="stay" class="quiet">留在山頂看看</button></div>
+</div></section>
+<script type="module" src="js/main.js"></script></body></html>

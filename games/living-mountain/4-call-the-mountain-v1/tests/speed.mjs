@@ -1,0 +1,2 @@
+import { open } from './lib.mjs'; const { b, p } = await open({ url: process.argv[2], w: 960, h: 540 });
+console.log(process.argv[2], JSON.stringify(await p.evaluate(() => { const g = gb.view.r.getContext(), px = new Uint8Array(4), one = () => { gb.frame(.016, 1); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; one(); one(); const t = performance.now(); for (let i = 0; i < 12; i++) one(); return { ms: Math.round((performance.now() - t) / 12), tris: gb.view.r.info.render.triangles, calls: gb.view.r.info.render.calls }; }))); await b.close();

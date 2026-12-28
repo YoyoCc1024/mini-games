@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時光郵局</title>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one phone-height column. round strip, seats, four sorting slots, hand of stamps, action bar */
+  --paper:#dde7f1;      /* aerogramme blue */
+  --sheet:#f8fbfd;
+  --ink:#15243a;
+  --soft:#52637a;
+  --line:#aebfd2;
+  --red:#c2352b;        /* airmail red, also the express mailbox */
+  --blue:#2859a8;       /* airmail blue */
+  --green:#1c7a52;      /* the ordinary-mail mailbox */
+  --gold:#a36d00;       /* parcel stars */
+  --on-solid:#ffffff;
+  --p0:#cf4237; --p1:#2c68c9; --p2:#1b8d60; --p3:#b98200; --p4:#8452c9;
+  --f-display:"LXGW WenKai TC","Kaiti TC","DFKai-SB","BiauKai",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-mono:"Courier Prime","Courier New",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1927; --sheet:#1a2739; --ink:#e7eef7; --soft:#9cb0c8; --line:#32465f;
+    --red:#ee6b5d; --blue:#7fa9ef; --green:#58c596; --gold:#f0bd4c; --on-solid:#10161f;
+    --p0:#ee6b5d; --p1:#6ea0f2; --p2:#4fc08f; --p3:#e5b343; --p4:#b08af0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1927; --sheet:#1a2739; --ink:#e7eef7; --soft:#9cb0c8; --line:#32465f;
+  --red:#ee6b5d; --blue:#7fa9ef; --green:#58c596; --gold:#f0bd4c; --on-solid:#10161f;
+  --p0:#ee6b5d; --p1:#6ea0f2; --p2:#4fc08f; --p3:#e5b343; --p4:#b08af0;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,h3{text-wrap:balance}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+#app.lock{height:100%}
+.airmail{height:8px;flex:none;background:repeating-linear-gradient(135deg,var(--red) 0 12px,var(--paper) 12px 20px,var(--blue) 20px 32px,var(--paper) 32px 40px)}
+
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:6px;padding:10px 14px;font-weight:700;min-height:44px;line-height:1.3}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.go{background:var(--red);border-color:var(--red);color:var(--on-solid)}
+.btn.sm{min-height:32px;padding:3px 10px;font-size:13px;font-weight:500;border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text]{border:1.5px solid var(--line);background:var(--sheet);padding:9px 12px;border-radius:6px;min-height:44px;font-size:16px;width:100%;min-width:0}
+label{font-size:13px;font-weight:700;color:var(--soft)}
+
+/* ---------- home ---------- */
+.home{padding:0 16px 36px;display:flex;flex-direction:column;gap:24px}
+.home>.airmail{margin:0 -16px}
+.hero{position:relative;display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--soft)}
+.hero h1{font:700 clamp(46px,15vw,68px)/1.05 var(--f-display);letter-spacing:.06em}
+.lede{font:400 18px/1.6 var(--f-display);max-width:19em}
+.postmark{position:absolute;right:-4px;top:0;width:104px;height:104px;color:var(--red);transform:rotate(-13deg);opacity:.85;pointer-events:none}
+.postmark text{font:700 10.5px var(--f-mono);fill:currentColor;letter-spacing:.14em}
+.postmark .big{font:700 19px var(--f-display);letter-spacing:.05em}
+.demo{display:flex;flex-direction:column;gap:8px}
+.demo .sorter{min-height:0;flex:none}
+.demo figcaption,.cap{font-size:13px;color:var(--soft)}
+.start{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row>*{flex:1;min-width:0}
+.row>.btn{flex:none}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:13px;color:var(--soft)}
+#tables{display:flex;flex-direction:column;gap:6px}
+#tables h3{font-size:13px;color:var(--soft)}
+.tbl{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--sheet);border:1.5px solid var(--line);border-left:5px solid var(--blue);border-radius:4px;padding:10px 12px;min-height:44px}
+.tbl span{font:700 13px var(--f-mono);color:var(--soft)}
+.how{display:flex;flex-direction:column;gap:12px}
+.how h2,.sheet h2{font:700 22px/1.25 var(--f-display)}
+.rules{padding-left:1.3em;display:flex;flex-direction:column;gap:6px;max-width:34em}
+.cardlist{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.cardlist li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:var(--sheet);border-radius:4px;padding:6px 10px 6px 6px}
+.cardlist .sig{font:700 24px/40px var(--f-mono);text-align:center;border:1.5px solid currentColor;border-radius:3px;height:40px}
+.cardlist .sig.zh{font-family:var(--f-display);font-size:22px}
+.cardlist .sig.sm{font-size:15px;white-space:nowrap}
+.cardlist b{display:block;font-size:14px}
+.cardlist span{font-size:13px;color:var(--soft)}
+.k-snail{color:var(--green)} .k-block{color:var(--red)} .k-mirror{color:var(--blue)} .k-gold{color:var(--gold)}
+
+/* ---------- bar / table ---------- */
+.bar{display:flex;align-items:center;gap:8px;padding-top:8px;flex:none}
+.bar h1{font:700 19px/1 var(--f-display);letter-spacing:.05em;margin-right:auto}
+.codechip{font:700 13px/1.2 var(--f-mono);border:1px dashed var(--soft);padding:3px 7px;border-radius:4px;letter-spacing:.08em}
+.link{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.link.on{background:var(--green)}
+.table{padding:0 16px 28px;display:flex;flex-direction:column;gap:18px}
+.table h2{font:700 30px/1.15 var(--f-display)}
+.bigcode{font:700 44px/1 var(--f-mono);letter-spacing:.18em;color:var(--red)}
+.roster{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.roster li{display:flex;align-items:center;gap:10px;background:var(--sheet);border-left:5px solid var(--c);border-radius:0 4px 4px 0;padding:9px 12px}
+.roster .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.roster em{font-style:normal;font-size:12px;color:var(--soft)}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper span{margin-right:auto;font-weight:700}
+.stepper b{font:700 18px var(--f-mono);min-width:1.5em;text-align:center}
+.stepper .btn{min-width:44px;padding:6px}
+
+/* ---------- game ---------- */
+.game{height:100%;display:flex;flex-direction:column;gap:8px;padding:0 10px 10px;user-select:none;-webkit-user-select:none}
+.strip{list-style:none;padding:0;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;flex:none}
+.cell>*{width:100%;border:1px solid var(--line);background:var(--sheet);border-radius:4px;padding:3px 0 2px;display:flex;flex-direction:column;align-items:center;font:700 12px/1.25 var(--f-mono);font-variant-numeric:tabular-nums;border-bottom-width:4px}
+.cell .st{font-size:11px;color:var(--gold)}
+.cell.past>*{border-bottom-color:var(--w,var(--soft));color:var(--soft)}
+.cell.now>*{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.cell.now .st{color:inherit}
+.seats{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
+.seat{display:flex;align-items:center;gap:6px;border-left:4px solid var(--c);background:var(--sheet);padding:4px 8px;border-radius:0 4px 4px 0;font-size:13px;min-width:0;line-height:1.3}
+.seat .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+.seat b{font:700 14px var(--f-mono);color:var(--gold);white-space:nowrap}
+.seat .ok{font-size:11px;font-weight:700;white-space:nowrap;color:var(--green)}
+.seat .ok.wait{color:var(--soft)}
+.seat .ok.off{color:var(--red)}
+.seat.out{opacity:.55}
+.seat .btn{min-height:26px;padding:0 6px;font-size:11px}
+.sorter{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1;min-height:148px;max-height:300px}
+.slot{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;padding:0 0 6px;overflow:hidden;min-width:0}
+.slot .tag{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--on-solid);background:var(--green);padding:2px 6px;font-variant-numeric:tabular-nums}
+.slot.d0 .tag{background:var(--red)}
+.slot .rno{font-size:12px;color:var(--soft);padding:0 6px}
+.slot .prize{font:700 21px/1 var(--f-mono);color:var(--gold);padding:0 6px}
+.slot .prize small{font-size:11px;color:var(--soft);font-family:var(--f-body)}
+.envs{display:flex;flex-wrap:wrap;gap:3px;padding:0 6px;min-height:14px}
+.env{width:20px;height:14px;border-radius:2px;background:
+  linear-gradient(to bottom right,transparent 46%,rgba(255,255,255,.7) 47% 53%,transparent 54%) left top/50% 62% no-repeat,
+  linear-gradient(to bottom left,transparent 46%,rgba(255,255,255,.7) 47% 53%,transparent 54%) right top/50% 62% no-repeat,
+  var(--c)}
+.mine{display:flex;flex-wrap:wrap;gap:3px;padding:0 6px}
+.mine i{font-style:normal;font:700 11px/1.5 var(--f-body);border:1px solid var(--c);color:var(--ink);border-radius:3px;padding:0 4px}
+.mine i.new{border-style:dashed}
+.slot .pv{margin-top:auto;font-size:12px;font-weight:700;color:var(--blue);padding:0 6px}
+.slot.target{border-style:dashed;border-color:var(--blue)}
+.slot.chosen{border-style:solid;border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.slot.chosen .pv{color:var(--red)}
+.hand{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:none;margin-top:auto}
+.card{border:4px dotted var(--paper);background:var(--sheet);border-radius:3px;padding:6px 1px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;transition:transform .15s}
+.card .sig{font:700 34px/1.05 var(--f-mono)}
+.card .sig.zh{font:700 30px/1.2 var(--f-display)}
+.card .cn{font-size:12px;font-weight:700}
+.card .cd{font-size:10.5px;line-height:1.3;color:var(--soft);text-align:center}
+.card.sel{transform:translateY(-8px);background:var(--ink);color:var(--paper)}
+.card.sel .sig,.card.sel .cd{color:inherit}
+.card:disabled{opacity:.55;cursor:default}
+.act{min-height:48px;display:flex;align-items:center;gap:8px;flex:none}
+.act p{font-size:13px;color:var(--soft);flex:1}
+.act .btn{flex:1}
+.cover{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:0 8px}
+.cover h2{font:700 30px/1.35 var(--f-display)}
+.cover .btn{width:100%}
+.final{flex:1;display:flex;flex-direction:column;gap:12px;padding-top:6px;overflow:auto}
+.final h2{font:700 30px/1.2 var(--f-display)}
+.rank{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.rank li{display:flex;align-items:center;gap:10px;background:var(--sheet);border-left:5px solid var(--c);border-radius:0 4px 4px 0;padding:9px 12px;font-weight:700}
+.rank li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.rank li b{font:700 18px var(--f-mono);color:var(--gold)}
+.rank li.top{box-shadow:0 0 0 2px var(--gold)}
+
+/* ---------- sheet / toast ---------- */
+#sheet:empty,#toast:empty{display:none}
+.scrim{position:fixed;inset:0;background:rgba(8,14,24,.55)}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:90%;overflow:auto;background:var(--paper);border-radius:14px 14px 0 0;padding:0 16px 18px;display:flex;flex-direction:column;gap:12px;animation:up .22s ease-out}
+.sheet>.airmail{margin:0 -16px;border-radius:14px 14px 0 0}
+.sheet .sub{font-size:13px;color:var(--soft)}
+.rrow{border-left:4px solid var(--c);background:var(--sheet);padding:8px 10px;border-radius:0 6px 6px 0;display:flex;flex-direction:column;gap:6px}
+.rrow .hd{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.rrow .hd b{font-family:var(--f-mono)}
+.rrow.win{box-shadow:0 0 0 2px var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:4px;padding:2px 7px;background:var(--paper);font-variant-numeric:tabular-nums}
+.chip.dead{text-decoration:line-through;color:var(--soft)}
+.verdict{font:700 18px/1.45 var(--f-display)}
+#toast{position:fixed;top:10px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 16px;pointer-events:none;z-index:5}
+#toast div{background:var(--ink);color:var(--paper);font-size:13px;padding:8px 12px;border-radius:6px;max-width:440px;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(18px);opacity:.5}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/*ENGINE-START*/
+const N_ROUNDS=10, HAND=4, MAX_DELAY=3, MAX_SEATS=5;
+const CARDS=[
+  {k:'n',v:1},{k:'n',v:2},{k:'n',v:2},{k:'n',v:3},{k:'n',v:3},{k:'n',v:4},{k:'n',v:5},{k:'n',v:6},
+  {k:'snail'},{k:'block'},{k:'mirror'},{k:'gold'}
+];
+const PRIZES=[1,2,2,3,3,3,4,4,5,5];
+
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffled(arr,rnd){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const x=a[i];a[i]=a[j];a[j]=x;}return a;}
+function prizeLayout(seed,n){const a=shuffled(PRIZES,mulberry(seed)).slice(0,n);const i=a.indexOf(5);if(i>=0){const x=a[i];a[i]=a[n-1];a[n-1]=x;}return a;}
+function cyrb(str,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
+function commitHash(code,gen,pid,round,card,delay,nonce){return cyrb([code,gen,pid,round,card,delay,nonce].join('|'),7).toString(36);}
+function rid(n){const A='abcdefghijklmnopqrstuvwxyz0123456789';let s='';for(let i=0;i<n;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
+function basePower(card,d){const c=CARDS[card];return c.k==='n'?c.v+d:c.k==='gold'?1+d:c.k==='snail'?3*d:0;}
+
+function resolveRound(r,letters,base,carry,isLast){
+  for(const L of letters){L.dead=false;if(L.lost){L.kind='lost';L.pw=0;continue;}L.kind=CARDS[L.card].k;L.pw=basePower(L.card,L.d);}
+  const live=letters.filter(L=>!L.lost);
+  const plain=k=>k==='n'||k==='gold'||k==='snail';
+  for(const L of live)if(L.kind==='mirror'){let m=0;for(const o of live)if(o.p!==L.p&&plain(o.kind))m=Math.max(m,o.pw);L.pw=m;}
+  const hits=new Set();
+  for(const B of live)if(B.kind==='block'){
+    let m=0;for(const o of live)if(o.p!==B.p&&o.kind!=='block')m=Math.max(m,o.pw);
+    if(m>0)for(const o of live)if(o.p!==B.p&&o.kind!=='block'&&o.pw===m)hits.add(o);
+  }
+  hits.forEach(o=>{o.dead=true;});
+  let gold=0;for(const L of live)if(L.kind==='gold'&&!L.dead)gold+=2;
+  const totals={};
+  for(const L of letters){if(!(L.p in totals))totals[L.p]=0;if(!L.dead&&!L.lost)totals[L.p]+=L.pw;}
+  const by={};
+  for(const p in totals)if(totals[p]>0)(by[totals[p]]=by[totals[p]]||[]).push(p);
+  const levels=Object.keys(by).map(Number).sort((a,b)=>b-a);
+  let winner=null;const cancelled=[];
+  for(const t of levels){if(by[t].length===1){winner=by[t][0];break;}cancelled.push(...by[t]);}
+  const prize=base+carry+gold;
+  return {r,letters,totals,base,carryIn:carry,gold,prize,winner,cancelled,carryOut:winner?0:(isLast?0:prize)};
+}
+
+function compute(meta,docs){
+  const ord=meta.ord.map(o=>o[0]);
+  const names={};meta.ord.forEach(o=>{names[o[0]]=o[1];});
+  const N=meta.n||N_ROUNDS;
+  const prizes=prizeLayout(meta.seed,N);
+  const dropAt={};(meta.drop||[]).forEach(x=>{dropAt[x[0]]=x[1];});
+  const empty={s:[],v:[]};
+  const D=p=>{const d=docs[p];return d&&d.gen===meta.gen?d:empty;};
+  const sendOf=(p,q)=>{const x=D(p).s[q-1];if(!x)return null;const d=+x[0];return d>=0&&d<=MAX_DELAY?{d,h:x.slice(1)}:null;};
+  const revOf=(p,q)=>{const x=D(p).v[q-1];return x?{c:parseInt(x[0],36),n:x.slice(1)}:null;};
+  const gone=(p,r)=>!!dropAt[p]&&r>=dropAt[p];
+  const scores={};ord.forEach(p=>{scores[p]=0;});
+  const used={};ord.forEach(p=>{used[p]=new Set();});
+  const results=[];let carry=0,phase={kind:'over'};
+  for(let r=1;r<=N;r++){
+    const needSend=ord.filter(p=>!sendOf(p,r)&&!gone(p,r));
+    if(needSend.length){phase={kind:'send',r,waiting:needSend};break;}
+    const letters=[],needOpen=[];
+    for(const p of ord)for(let q=Math.max(1,r-MAX_DELAY);q<=r;q++){
+      const s=sendOf(p,q);if(!s||q+s.d!==r)continue;
+      const v=revOf(p,q);const L={p,q,d:s.d,card:null,lost:false};
+      if(v){
+        const ok=v.c>=0&&v.c<CARDS.length&&commitHash(meta.code,meta.gen,p,q,v.c,s.d,v.n)===s.h&&!used[p].has(v.c);
+        if(ok){L.card=v.c;used[p].add(v.c);}else L.lost=true;
+      }else if(gone(p,r))L.lost=true;
+      else needOpen.push(p);
+      letters.push(L);
+    }
+    if(needOpen.length){phase={kind:'open',r,waiting:[...new Set(needOpen)]};break;}
+    const res=resolveRound(r,letters,prizes[r-1],carry,r===N);
+    if(res.winner)scores[res.winner]+=res.prize;
+    carry=res.carryOut;results.push(res);
+  }
+  const R=phase.kind==='over'?N+1:phase.r;
+  const vis=phase.kind==='send'?R-1:R;
+  const env={};for(let t=1;t<=N;t++)env[t]=[];
+  for(const p of ord)for(let q=1;q<=Math.min(vis,N);q++){const s=sendOf(p,q);if(s&&q+s.d>=R&&q+s.d<=N)env[q+s.d].push({p,q,d:s.d});}
+  return {N,ord,names,prizes,scores,results,carry,phase,env,dropAt};
+}
+
+function newPriv(gen){return {gen,deck:shuffled(CARDS.map((_,i)=>i),Math.random),plays:[],nonces:[]};}
+function handOf(priv){const n=Math.min(CARDS.length,HAND+priv.plays.length);const out=[];for(let i=0;i<n;i++)if(!priv.plays.includes(i))out.push(i);return out;}
+function doSend(code,pid,priv,own,di,d,r){
+  const nonce=rid(8);priv.plays[r-1]=di;priv.nonces[r-1]=nonce;
+  while(own.s.length<r-1)own.s.push('');
+  own.s[r-1]=d+commitHash(code,own.gen,pid,r,priv.deck[di],d,nonce);
+}
+function doReveal(priv,own,q){while(own.v.length<q-1)own.v.push('');own.v[q-1]=priv.deck[priv.plays[q-1]].toString(36)+priv.nonces[q-1];}
+
+function botMove(pid,priv,st){
+  const r=st.phase.r,N=st.N,hand=handOf(priv);let best=null,bestV=-1e9;
+  for(const di of hand){
+    const c=CARDS[priv.deck[di]];
+    for(let d=0;d<=MAX_DELAY&&r+d<=N;d++){
+      const t=r+d;let myPw=0;const cnt={};
+      for(const e of st.env[t]){
+        if(e.p===pid){const k=priv.deck[priv.plays[e.q-1]];myPw+=CARDS[k].k==='mirror'?4:basePower(k,e.d);}
+        else cnt[e.p]=(cnt[e.p]||0)+1;
+      }
+      const top=Math.max(0,...Object.values(cnt));
+      const oppEst=top*4.6+d*0.9*Math.min(st.ord.length-1,2)+(d===0?1.6:0.8);
+      const prize=st.prizes[t-1]+(d===0?st.carry:st.carry*0.3);
+      const P=(x,o)=>1/(1+Math.exp(-(x-o)/1.7));
+      const before=myPw>0?P(myPw,oppEst):0;
+      let v;
+      if(c.k==='n')v=(P(myPw+c.v+d,oppEst)-before)*prize-c.v*0.13;
+      else if(c.k==='gold')v=P(myPw+1+d,oppEst)*(prize+2)-before*prize-0.35;
+      else if(c.k==='snail')v=d===0?-5:(P(myPw+3*d,oppEst)-before)*prize-0.45;
+      else if(c.k==='block')v=top?(myPw>0?P(myPw,oppEst-4.6)-before:0.25)*prize-0.5:-3;
+      else v=top?(myPw>0?P(myPw+5,oppEst)-before:0.2)*prize-0.5:-3;
+      v+=Math.random()*0.5;
+      if(v>bestV){bestV=v;best={di,d};}
+    }
+  }
+  return best;
+}
+/*ENGINE-END*/
+
+/* ---------- state ---------- */
+const KEY='tpo-session-v2', MEKEY='tpo-me-v1', IDKEY='tpo-id-v1';
+const PCOL=['var(--p0)','var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
+const BOTN=['阿福','老陳','小米','夜班貓'];
+const DLAB=['限時','隔日','平信','水陸'];
+const CINFO={
+  snail:{sig:'慢',name:'慢遞信',short:'在途每回 ×3',long:'戰力＝在途回合數 × 3。當回寄達是 0，等三回合就是 9。'},
+  block:{sig:'攔',name:'攔截信',short:'作廢對手最強一封',long:'開信時，作廢對手在這一回戰力最高的那封信（同分全部作廢）。自己沒有戰力。'},
+  mirror:{sig:'鏡',name:'鏡像信',short:'複製對手最強一封',long:'戰力＝對手在這一回最強的一封數字信、慢遞信或加值信。單獨使用只會平手抵銷。'},
+  gold:{sig:'加',name:'加值信',short:'1＋在途，包裹 ＋2★',long:'戰力＝1＋在途回合數，而且這一回的包裹多 2★。'}
+};
+const S={me:null,mode:null,code:null,isHost:false,meta:null,own:{},priv:{},remote:{},present:new Map(),seen:0,catchUp:false,
+  sel:{di:null,t:null},hn:null,cur:null,revealed:false,sheet:null,st:null,net:'wait',conn:false,nb:2,notFound:false,drawn:null,sig:''};
+let room=null,peers=[],botTimer=null,findTimer=null,nickTimer=null;
+const app=document.getElementById('app');
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=x=>String(x==null?'':x).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,6);
+const validCode=c=>typeof c==='string'&&/^[A-Z0-9]{4}$/.test(c);
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
+function ssGet(k){try{return JSON.parse(sessionStorage.getItem(k)||'null');}catch(e){return null;}}
+function ssSet(k,v){try{if(v==null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+function sessionObj(){return {t:Date.now(),me:S.me,mode:S.mode,code:S.code,isHost:S.isHost,meta:S.meta,own:S.own,priv:S.priv,remote:S.remote,seen:S.seen,nb:S.nb,hn:S.hn,cur:S.cur};}
+function save(){lsSet(MEKEY,{nm:S.me.nm});ssSet(IDKEY,S.me.id);ssSet(KEY,S.code?sessionObj():null);}
+function restore(d){
+  if(!d||!d.code||!d.me||Date.now()-(d.t||0)>6*3600e3)return false;
+  S.me=d.me;S.mode=d.mode;S.code=d.code;S.isHost=!!d.isHost;S.meta=d.meta||null;S.own=d.own||{};S.priv=d.priv||{};S.remote=d.remote||{};S.seen=d.seen|0;S.nb=d.nb==null?2:d.nb;S.hn=Array.isArray(d.hn)?d.hn:null;S.cur=d.cur||null;S.revealed=false;
+  return true;
+}
+const allDocs=()=>Object.assign({},S.remote,S.own);
+const isBot=p=>p[0]==='b';
+const actor=()=>S.mode==='hot'?S.cur:S.me.id;
+const nameOf=p=>S.mode!=='hot'&&p===S.me.id?'你':((S.st&&S.st.names[p])||'郵差');
+const colorOf=p=>PCOL[Math.max(0,S.st.ord.indexOf(p))%PCOL.length];
+function toast(msg){const box=document.getElementById('toast');const d=document.createElement('div');d.textContent=msg;box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),3600);}
+
+/* ---------- network: room presence carries each player's sealed sends and reveals ---------- */
+async function connect(){
+  try{room=window.claude&&window.claude.use?await window.claude.use('room'):null;}catch(e){room=null;}
+  S.net=room?'on':'off';
+  if(!room){
+    if(S.mode==='net'){toast('這個畫面連不上郵局，先回到首頁。');hardLeave();}
+    render();return;
+  }
+  room.onPeers(ch=>{peers=ch.peers||[];onPeersChanged();},()=>{S.net='off';room=null;render();});
+  room.onConnection(c=>{S.conn=!!c;const el=document.querySelector('.link');if(el)el.classList.toggle('on',S.conn);renderTables();},()=>{});
+  publish();render();
+}
+function publish(){
+  if(!room)return;
+  const me=S.me,net=S.mode==='net'&&S.code,own=net?S.own[me.id]:null;
+  const patch={g:net?S.code:null,id:me.id,nm:me.nm,gen:own?own.gen:null,s:own?own.s.slice():null,v:own?own.v.slice():null,
+    host:net&&S.isHost&&S.meta?JSON.parse(JSON.stringify(S.meta)):null,bots:null};
+  if(net&&S.isHost){const b={};let any=false;for(const k in S.own)if(k!==me.id){b[k]={gen:S.own[k].gen,s:S.own[k].s.slice(),v:S.own[k].v.slice()};any=true;}if(any)patch.bots=b;}
+  room.presence(patch).catch(()=>{});
+}
+function cleanMeta(h,hid){
+  if(!h||typeof h!=='object'||h.hid!==hid||!validCode(h.code))return null;
+  const ord=Array.isArray(h.ord)?h.ord.filter(o=>Array.isArray(o)&&typeof o[0]==='string').slice(0,MAX_SEATS).map(o=>[o[0],clean(o[1])||'郵差']):[];
+  const drop=Array.isArray(h.drop)?h.drop.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[1]>0).map(x=>[x[0],x[1]|0]):[];
+  return {code:h.code,st:h.st==='play'&&ord.length>=2?'play':'lobby',gen:h.gen|0,seed:h.seed|0,n:N_ROUNDS,ord,drop,nb:Math.max(0,Math.min(4,h.nb|0)),hid,hn:clean(h.hn)};
+}
+function mergeDoc(pid,src){
+  if(!src||typeof src.gen!=='number')return;
+  let cur=S.remote[pid];
+  if(!cur||cur.gen<src.gen)cur=S.remote[pid]={gen:src.gen,s:[],v:[]};
+  if(cur.gen!==src.gen)return;
+  for(const k of ['s','v']){
+    const a=src[k];if(!Array.isArray(a))continue;
+    for(let i=0;i<Math.min(a.length,N_ROUNDS);i++){
+      while(cur[k].length<i)cur[k].push('');
+      if(typeof a[i]==='string'&&a[i]&&a[i].length<40&&!cur[k][i])cur[k][i]=a[i];
+      else if(cur[k].length<=i)cur[k].push('');
+    }
+  }
+}
+function tablePeers(){return peers.filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.id==='string'&&p.presence.id!==S.me.id);}
+function ingest(){
+  if(S.mode!=='net'||!S.code)return;
+  const here=tablePeers().filter(p=>p.presence.g===S.code);
+  S.present=new Map(here.map(p=>[p.presence.id,clean(p.presence.nm)]));
+  for(const p of here){
+    const pr=p.presence;
+    if(!S.isHost&&pr.host&&(!S.meta||S.meta.hid===pr.id)){
+      const m=cleanMeta(pr.host,pr.id);
+      if(m&&m.code===S.code&&(!S.meta||m.gen>=S.meta.gen)){S.meta=m;S.notFound=false;clearTimeout(findTimer);}
+    }
+    if(!isBot(pr.id))mergeDoc(pr.id,pr);
+    if(S.meta&&pr.id===S.meta.hid&&pr.bots&&typeof pr.bots==='object')for(const b in pr.bots)if(isBot(b))mergeDoc(b,pr.bots[b]);
+  }
+  if(!S.isHost&&S.meta&&S.meta.st==='play'){
+    const me=S.me.id,seated=S.meta.ord.some(o=>o[0]===me);
+    if(seated&&(!S.own[me]||S.own[me].gen!==S.meta.gen)){
+      S.own={[me]:{gen:S.meta.gen,s:[],v:[]}};S.priv={[me]:newPriv(S.meta.gen)};S.seen=0;S.sel={di:null,t:null};S.sheet=null;publish();save();
+    }else if(!seated&&S.specGen!==S.meta.gen){S.specGen=S.meta.gen;S.catchUp=true;}
+  }
+}
+function onPeersChanged(){
+  if(S.mode==='net'&&S.code){
+    ingest();
+    const sig=JSON.stringify([S.meta,S.remote,[...S.present]]);
+    if(sig===S.sig)return;S.sig=sig;
+    tick();save();render();
+  }else renderTables();
+}
+
+/* ---------- game flow ---------- */
+function tick(){
+  if(!S.meta||S.meta.st!=='play'){S.st=null;return;}
+  let changed=false;
+  for(let guard=0;guard<8;guard++){
+    S.st=compute(S.meta,allDocs());
+    const ph=S.st.phase;if(ph.kind!=='open')break;
+    let did=false;
+    for(const pid in S.priv){
+      const own=S.own[pid],pv=S.priv[pid];
+      if(!own||own.gen!==S.meta.gen||!ph.waiting.includes(pid))continue;
+      for(let q=Math.max(1,ph.r-MAX_DELAY);q<=ph.r;q++){
+        const s=own.s[q-1];
+        if(s&&q+(+s[0])===ph.r&&!own.v[q-1]&&pv.plays[q-1]!=null){doReveal(pv,own,q);did=true;}
+      }
+    }
+    if(!did)break;changed=true;
+  }
+  if(S.catchUp){S.seen=S.st.results.length;S.catchUp=false;}
+  if(S.mode==='hot'){const p2=S.st.phase;if(p2.kind==='send'){if(!p2.waiting.includes(S.cur)){S.cur=p2.waiting[0];S.revealed=false;}}else{S.cur=null;S.revealed=false;}}
+  if(changed){publish();save();}
+  const ph=S.st.phase;
+  if(S.isHost&&ph.kind==='send'&&ph.waiting.some(p=>isBot(p)&&S.priv[p])&&!botTimer){
+    botTimer=setTimeout(runBots,500+Math.random()*700);
+  }
+}
+function runBots(){
+  botTimer=null;
+  if(!S.meta||S.meta.st!=='play'||!S.isHost)return;
+  S.st=compute(S.meta,allDocs());
+  const ph=S.st.phase;if(ph.kind!=='send')return;
+  let did=false;
+  for(const p of ph.waiting)if(isBot(p)&&S.priv[p]){
+    const mv=botMove(p,S.priv[p],S.st);
+    if(mv){doSend(S.meta.code,p,S.priv[p],S.own[p],mv.di,mv.d,ph.r);did=true;}
+  }
+  if(did){publish();save();tick();render();}
+}
+function roster(){
+  const hostId=S.meta.hid,all=new Map(S.present);all.set(S.me.id,S.me.nm);
+  const list=[];if(all.has(hostId))list.push([hostId,all.get(hostId)||'郵差']);
+  [...all.keys()].filter(k=>k!==hostId).sort().forEach(k=>list.push([k,all.get(k)||'郵差']));
+  const humans=list.slice(0,MAX_SEATS);
+  const nb=Math.max(0,Math.min(S.meta.nb|0,MAX_SEATS-humans.length));
+  const bots=[];for(let i=0;i<nb;i++)bots.push(['b'+(i+1),BOTN[i]]);
+  return {humans,bots,hostHere:all.has(hostId)};
+}
+function startGame(){
+  let ord;
+  if(S.mode==='local')ord=[[S.me.id,S.me.nm],['b1',BOTN[0]],['b2',BOTN[1]]];
+  else if(S.mode==='hot')ord=S.hn.map((n,i)=>['h'+(i+1),n]);
+  else{const r=roster();ord=r.humans.concat(r.bots);}
+  if(ord.length<2)return;
+  const gen=((S.meta&&S.meta.gen)|0)+1;
+  S.meta={code:S.code,st:'play',gen,seed:Math.floor(Math.random()*2147483647),n:N_ROUNDS,ord,drop:[],nb:S.meta?S.meta.nb|0:0,hid:S.me.id,hn:S.me.nm};
+  S.own={};S.priv={};S.remote={};
+  S.cur=null;S.revealed=false;
+  for(const o of ord)if(o[0]===S.me.id||isBot(o[0])||S.mode==='hot'){S.priv[o[0]]=newPriv(gen);S.own[o[0]]={gen,s:[],v:[]};}
+  S.seen=0;S.sel={di:null,t:null};S.sheet=null;
+  publish();save();tick();render();
+}
+function hardLeave(){
+  clearTimeout(botTimer);botTimer=null;clearTimeout(findTimer);
+  S.mode=null;S.code=null;S.isHost=false;S.meta=null;S.own={};S.priv={};S.remote={};S.present=new Map();S.st=null;S.sheet=null;S.seen=0;S.sel={di:null,t:null};S.notFound=false;S.sig='';S.hn=null;S.cur=null;S.revealed=false;
+  publish();save();
+}
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
+function joinTable(code){
+  if(!validCode(code)){toast('牌桌代碼是 4 個英文字母或數字。');return;}
+  if(!room){toast('目前無法連線，只能單機練習。');return;}
+  S.mode='net';S.code=code;S.isHost=false;S.meta=null;S.own={};S.priv={};S.remote={};S.notFound=false;S.sig='';
+  clearTimeout(findTimer);findTimer=setTimeout(()=>{if(S.code&&!S.meta){S.notFound=true;render();}},8000);
+  publish();save();ingest();tick();render();
+}
+
+/* ---------- views ---------- */
+function sigHTML(card,cls){
+  const c=CARDS[card];
+  return c.k==='n'?`<span class="${cls||'sig'}">${c.v}</span>`:`<span class="${cls||'sig'} zh k-${c.k}">${CINFO[c.k].sig}</span>`;
+}
+const cardName=card=>CARDS[card].k==='n'?CARDS[card].v+' 號信':CINFO[CARDS[card].k].name;
+const cardShort=card=>CARDS[card].k==='n'?'戰力 '+CARDS[card].v+'＋在途':CINFO[CARDS[card].k].short;
+function pvText(card,d){const k=CARDS[card].k;return k==='block'?'攔截':k==='mirror'?'鏡像':'戰力 '+basePower(card,d);}
+function myTag(card,d){const k=CARDS[card].k;return k==='block'?'攔':k==='mirror'?'鏡':(k==='n'?'':CINFO[k].sig)+basePower(card,d);}
+
+function rulesHTML(){
+  return `<ol class="rules">
+<li>每回合，所有人同時寄出一封信，並指定它在哪一回抵達：當回，或 1 到 3 回之後。</li>
+<li>信在路上每多一回，戰力 ＋1。信封會公開放在那一回的信格裡，大家看得到誰寄了幾封，看不到內容。</li>
+<li>每回結束時開信。寄達這一回的信戰力加總，最高的人拿走包裹上的 ★。</li>
+<li>戰力相同的人互相抵銷，由次高的人得標。沒有人得標時，包裹順延到下一回。</li>
+<li>10 回合後 ★ 最多的人獲勝。每人的 12 張牌相同，只是抽到的順序不同。</li>
+</ol>
+<ul class="cardlist">
+<li><span class="sig sm">1–6</span><div><b>數字信（8 張：1、2、2、3、3、4、5、6）</b><span>戰力＝數字＋在途回合數。</span></div></li>
+${['snail','block','mirror','gold'].map(k=>`<li><span class="sig zh k-${k}">${CINFO[k].sig}</span><div><b>${CINFO[k].name}</b><span>${CINFO[k].long}</span></div></li>`).join('')}
+</ul>`;
+}
+function homeHTML(){
+  const demo=[['限時','+0',7,3,[]],['隔日','+1',8,2,[0]],['平信','+2',9,5,[1,1,2]],['水陸','+3',10,4,[0]]];
+  return `<main class="home"><div class="airmail"></div>
+<header class="hero">
+<svg class="postmark" viewBox="0 0 104 104" aria-hidden="true"><defs><path id="pm" d="M52 52m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs>
+<circle cx="52" cy="52" r="49" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="52" cy="52" r="29" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text><textPath href="#pm">TIME POST OFFICE · NIGHT SHIFT · </textPath></text>
+<text class="big" x="52" y="50" text-anchor="middle">夜班</text><text x="52" y="66" text-anchor="middle">23:59</text></svg>
+<p class="eyebrow">2–5 人連線 · 10 回合 · 約 8 分鐘</p>
+<h1>時光郵局</h1>
+<p class="lede">每一回合，把一封信寄到未來。信在路上越久越有力，但信封會攤在所有人眼前。</p>
+</header>
+<figure class="demo">
+<div class="sorter">${demo.map((d,i)=>`<div class="slot ${i?'':'d0'}"><span class="tag"><span>${d[0]}</span><span>${d[1]}</span></span><span class="rno">第 ${d[2]} 回</span><span class="prize">★${d[3]}</span><span class="envs">${d[4].map(c=>`<i class="env" style="--c:${PCOL[c]}"></i>`).join('')}</span></div>`).join('')}</div>
+<figcaption>藍色已經寄了兩封到第 9 回。裡面是大牌，還是兩張 1？你現在跟不跟？</figcaption>
+</figure>
+<section class="start">
+<div class="field"><label for="nick">你的名字（最多 6 個字）</label><input type="text" id="nick" maxlength="6" autocomplete="off" value="${esc(S.me.nm)}"></div>
+<div class="btns"><button class="btn solid" data-act="solo">對電腦練習</button><button class="btn solid" data-act="hot">一支手機輪流玩</button></div>
+<button class="btn go" data-act="create" id="b-create">開一張連線牌桌</button>
+<div class="row"><div class="field"><label for="code">朋友的牌桌代碼</label><input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="例如 K7QF"></div><button class="btn" data-act="join" id="b-join">加入</button></div>
+<p class="note" id="netnote"></p>
+<div id="tables"></div>
+</section>
+<section class="how"><h2>怎麼玩</h2>${rulesHTML()}</section>
+</main>`;
+}
+function renderTables(){
+  const el=document.getElementById('tables'),note=document.getElementById('netnote');if(!el||!note)return;
+  const on=S.net==='on';
+  document.getElementById('b-create').disabled=!on;document.getElementById('b-join').disabled=!on;
+  if(S.net==='wait')note.textContent='正在連上郵局…單機練習現在就能玩。';
+  else if(!on)note.textContent='這個畫面無法連線，只能單機練習。連線對戰需要登入，而且頁面擁有者要把這一頁分享給你。';
+  else{const n=peers.filter(p=>p.kind==='viewer').length;note.textContent=n>1?`已連線，大廳裡現在有 ${n} 個人。`:'已連線。把這一頁分享給朋友，他們打開後就會出現在大廳。';}
+  const tabs=on?tablePeers().filter(p=>p.presence.host&&p.presence.host.st==='lobby'&&validCode(p.presence.g)):[];
+  el.innerHTML=tabs.length?`<h3>大廳裡開著的牌桌</h3>`+tabs.map(p=>{
+    const n=peers.filter(x=>x.presence&&x.presence.g===p.presence.g).length;
+    return `<button class="tbl" data-act="joinT" data-code="${esc(p.presence.g)}"><b>${esc(clean(p.presence.nm)||'郵差')} 的牌桌</b><span>${esc(p.presence.g)} · ${n} 人</span></button>`;}).join(''):'';
+}
+function barHTML(){
+  const net=S.mode==='net';
+  return `<header class="bar"><h1>時光郵局</h1>${net?`<span class="codechip" title="牌桌代碼">${esc(S.code)}</span><span class="link ${S.conn?'on':''}" title="連線狀態"></span>`:`<span class="codechip">${S.mode==='hot'?'同機':'單機'}</span>`}<button class="btn sm" data-act="rules">規則</button><button class="btn sm" data-act="leave">離開</button></header>`;
+}
+function findHTML(){
+  return `<main class="table">${barHTML()}<h2>${S.notFound?'找不到這張牌桌':'正在找牌桌…'}</h2><p class="bigcode">${esc(S.code)}</p>
+<p>${S.notFound?'確認代碼沒有打錯，而且房主還開著這一頁。房主一出現就會自動接上。':'房主要開著這一頁，才找得到。'}</p>
+<button class="btn" data-act="home">回首頁</button></main>`;
+}
+function hotHTML(){
+  return `<main class="table">${barHTML()}<h2>一支手機輪流玩</h2>
+<p>每回合依序把手機交給下一位。輪到你時才翻開手牌，其他人先別看螢幕。</p>
+<div class="stepper"><span>玩家人數</span><button class="btn" data-act="hotm" aria-label="減少玩家" ${S.hn.length<=2?'disabled':''}>－</button><b>${S.hn.length}</b><button class="btn" data-act="hotp" aria-label="增加玩家" ${S.hn.length>=MAX_SEATS?'disabled':''}>＋</button></div>
+${S.hn.map((n,i)=>`<div class="field"><label for="hn${i}">玩家 ${i+1}</label><input type="text" id="hn${i}" maxlength="6" autocomplete="off" value="${esc(n)}" style="border-left:6px solid ${PCOL[i]}"></div>`).join('')}
+<button class="btn go" data-act="hotgo">開始（${S.hn.length} 人）</button></main>`;
+}
+function tableHTML(){
+  const r=roster(),seats=r.humans.concat(r.bots),again=S.meta.gen>0;
+  let h=`<main class="table">${barHTML()}<div><h2>${again?'再來一局？':'等朋友入座'}</h2><p class="bigcode">${esc(S.code)}</p></div>
+<p>朋友打開同一個頁面，在首頁輸入這個代碼，或直接點大廳裡的牌桌。最多 5 人，空位可以補電腦。</p>
+<ul class="roster">${seats.map((s,i)=>`<li style="--c:${PCOL[i]}"><span class="nm">${esc(s[1])}</span><em>${s[0]===S.me.id?'你':isBot(s[0])?'電腦':''}${s[0]===S.meta.hid?' · 房主':''}</em></li>`).join('')}</ul>`;
+  if(S.isHost){
+    const room5=MAX_SEATS-r.humans.length;
+    h+=`<div class="stepper"><span>電腦玩家</span><button class="btn" data-act="botm" aria-label="減少電腦玩家" ${r.bots.length<=0?'disabled':''}>－</button><b>${r.bots.length}</b><button class="btn" data-act="botp" aria-label="增加電腦玩家" ${r.bots.length>=room5?'disabled':''}>＋</button></div>
+<button class="btn go" data-act="start" ${seats.length<2?'disabled':''}>${seats.length<2?'至少要 2 人才能開始':`開始（${seats.length} 人）`}</button>`;
+  }else h+=`<p class="note">${r.hostHere?'等房主按下開始。':'房主離線了。等他回來，或離開這張牌桌。'}</p>`;
+  return h+`</main>`;
+}
+function gameHTML(){
+  const st=S.st,me=actor(),ph=st.phase,over=ph.kind==='over';
+  const R=over?st.N+1:ph.r,seated=st.ord.includes(me),out=!!st.dropAt[me],pv=S.priv[me],own=S.own[me];
+  const myTurn=seated&&!out&&pv&&ph.kind==='send'&&ph.waiting.includes(me);
+  let h=`<div class="game">${barHTML()}<ol class="strip" aria-label="回合進度">`;
+  for(let r=1;r<=st.N;r++){
+    const res=st.results[r-1];
+    if(res&&r<R)h+=`<li class="cell past"><button data-act="hist" data-r="${r}" style="${res.winner?`--w:${colorOf(res.winner)}`:''}" aria-label="第 ${r} 回結果">${r}<span class="st">${res.winner?'★'+res.prize:'—'}</span></button></li>`;
+    else h+=`<li class="cell ${r===R?'now':''}"><div>${r}<span class="st">★${st.prizes[r-1]+(r===R?st.carry:0)}</span></div></li>`;
+  }
+  h+=`</ol><ul class="seats">`;
+  for(const p of st.ord){
+    const gone=!!st.dropAt[p],waiting=!over&&ph.waiting.includes(p);
+    const off=S.mode==='net'&&p!==me&&!gone&&!S.present.has(isBot(p)?S.meta.hid:p)&&!(isBot(p)&&S.isHost);
+    let tag=gone?'<span class="ok wait">已離開</span>':off?'<span class="ok off">離線</span>':over?'':waiting?`<span class="ok wait">${ph.kind==='send'?'考慮中':'開信中'}</span>`:'<span class="ok">已寄出</span>';
+    if(off&&waiting&&S.isHost&&!isBot(p))tag+=`<button class="btn sm" data-act="drop" data-p="${esc(p)}">移出</button>`;
+    h+=`<li class="seat ${gone?'out':''}" style="--c:${colorOf(p)}"><span class="nm">${esc(nameOf(p))}</span>${tag}<b>★${st.scores[p]}</b></li>`;
+  }
+  h+=`</ul>`;
+  if(over){
+    const rank=st.ord.slice().sort((a,b)=>st.scores[b]-st.scores[a]),top=st.scores[rank[0]];
+    const winners=rank.filter(p=>st.scores[p]===top);
+    h+=`<section class="final"><h2>${winners.length>1?winners.map(nameOf).map(esc).join('、')+' 並列第一':esc(nameOf(winners[0]))+(winners[0]===me?'贏了這一夜':' 贏了這一夜')}</h2>
+<ol class="rank">${rank.map(p=>`<li class="${st.scores[p]===top?'top':''}" style="--c:${colorOf(p)}"><span>${esc(nameOf(p))}</span><b>★${st.scores[p]}</b></li>`).join('')}</ol>
+<p class="note">點上方任何一回，可以回看那一回的開信結果。</p>
+${S.isHost?`<button class="btn go" data-act="again">${S.mode!=='net'?'再玩一局':'再來一局'}</button>`:'<p class="note">等房主決定要不要再來一局。</p>'}
+</section></div>`;
+    return h;
+  }
+  if(S.mode==='hot'&&ph.kind==='send'&&me&&!S.revealed){
+    return h+`<section class="cover"><p class="eyebrow">第 ${R} 回</p><h2>請把手機交給<br><span style="color:${colorOf(me)}">${esc(nameOf(me))}</span></h2><p class="note">其他人先別看螢幕。</p><button class="btn go" data-act="reveal">我是 ${esc(nameOf(me))}，翻開手牌</button></section></div>`;
+  }
+  const selCard=S.sel.di!=null&&pv?pv.deck[S.sel.di]:null;
+  h+=`<section class="sorter" aria-label="信格">`;
+  for(let d=0;d<=MAX_DELAY;d++){
+    const t=R+d;if(t>st.N){h+=`<div></div>`;continue;}
+    const envs=st.env[t].slice().sort((a,b)=>st.ord.indexOf(a.p)-st.ord.indexOf(b.p));
+    let mine='';
+    if(pv&&own){
+      for(const e of envs)if(e.p===me&&pv.plays[e.q-1]!=null)mine+=`<i style="--c:${colorOf(me)}">${myTag(pv.deck[pv.plays[e.q-1]],e.d)}</i>`;
+      const cur=own.s[R-1];
+      if(ph.kind==='send'&&cur&&R+(+cur[0])===t&&pv.plays[R-1]!=null)mine+=`<i class="new" style="--c:${colorOf(me)}">${myTag(pv.deck[pv.plays[R-1]],+cur[0])}</i>`;
+    }
+    const cls=['slot',d===0?'d0':'',myTurn&&selCard!=null?'target':'',myTurn&&S.sel.t===t?'chosen':''].join(' ');
+    h+=`<button class="${cls}" data-act="slot" data-t="${t}" ${myTurn?'':'disabled'} aria-label="寄到第 ${t} 回">
+<span class="tag"><span>${DLAB[d]}</span><span>+${d}</span></span><span class="rno">第 ${t} 回</span>
+<span class="prize">★${st.prizes[t-1]+(d===0?st.carry:0)}${d===0&&st.carry?`<small> 含順延${st.carry}</small>`:''}</span>
+<span class="envs">${envs.map(e=>`<i class="env" style="--c:${colorOf(e.p)}"></i>`).join('')}</span>
+${mine?`<span class="mine">${mine}</span>`:''}${myTurn&&selCard!=null?`<span class="pv">${pvText(selCard,d)}</span>`:''}</button>`;
+  }
+  h+=`</section>`;
+  if(seated&&pv&&!out){
+    const hand=handOf(pv);
+    h+=`<section class="hand" aria-label="你的手牌">${hand.map(di=>`<button class="card ${S.sel.di===di?'sel':''}" data-act="card" data-di="${di}" ${myTurn?'':'disabled'} aria-pressed="${S.sel.di===di}">${sigHTML(pv.deck[di])}<span class="cn">${cardName(pv.deck[di])}</span><span class="cd">${cardShort(pv.deck[di])}</span></button>`).join('')}</section>`;
+  }
+  h+=`<div class="act">`;
+  const waitNames=ph.waiting.filter(p=>p!==me).map(nameOf).map(esc).join('、');
+  if(!seated)h+=`<p>你在觀戰。下一局開始前回到牌桌就能入座。</p>`;
+  else if(out)h+=`<p>你已經被移出這一局，可以繼續觀戰。</p>`;
+  else if(ph.kind==='open')h+=`<p>開信中…${waitNames?'等 '+waitNames:''}</p>`;
+  else if(!myTurn)h+=`<p>已寄出。等 ${waitNames||'其他人'} 寄信。</p>`;
+  else if(selCard==null)h+=`<p>第 ${R} 回：選一張牌，再點它要寄達的信格。</p>`;
+  else if(S.sel.t==null)h+=`<p>${esc(CARDS[selCard].k==='n'?'數字信：戰力＝數字＋在途回合數。':CINFO[CARDS[selCard].k].long)} 點上方的信格決定寄到哪一回。</p>`;
+  else h+=`<button class="btn go" data-act="send">寄出 ${cardName(selCard)} → 第 ${S.sel.t} 回（${pvText(selCard,S.sel.t-R)}）</button>`;
+  return h+`</div></div>`;
+}
+function letterChip(L){
+  let t;
+  if(L.lost)t='遺失的信';
+  else if(L.kind==='n')t=`${CARDS[L.card].v} 號信${L.d?' ＋'+L.d:''} ＝ ${L.pw}`;
+  else if(L.kind==='gold')t=`加值信 1＋${L.d} ＝ ${L.pw}`;
+  else if(L.kind==='snail')t=`慢遞信 ${L.d}×3 ＝ ${L.pw}`;
+  else if(L.kind==='mirror')t=`鏡像信 ＝ ${L.pw}`;
+  else t='攔截信';
+  return `<span class="chip ${L.dead||L.lost?'dead':''}">${t}</span>${L.dead?'<span class="chip">被攔截</span>':''}`;
+}
+function outcomeText(res){
+  const tail=res.r===S.st.N?`★${res.prize} 無人領取。`:`★${res.prize} 順延到下一回。`;
+  if(!res.letters.length)return '沒有信寄達，'+tail;
+  let t='';
+  if(res.cancelled.length)t+=res.cancelled.map(nameOf).join('、')+'戰力相同，互相抵銷。';
+  if(res.winner)t+=`${nameOf(res.winner)}以戰力 ${res.totals[res.winner]} 拿走 ★${res.prize}。`;
+  else t+='沒有人得標，'+tail;
+  return t;
+}
+function sheetHTML(){
+  const sh=S.sheet;if(!sh)return '';
+  let body='';
+  if(sh.type==='rules')body=`<h2 id="sh-t">規則</h2>${rulesHTML()}<button class="btn solid" data-act="close">回到牌局</button>`;
+  else if(sh.type==='confirm')body=`<h2 id="sh-t">${esc(sh.title)}</h2><p>${esc(sh.text)}</p><div class="btns"><button class="btn" data-act="close">取消</button><button class="btn go" data-act="yes">${esc(sh.yes)}</button></div>`;
+  else if(sh.type==='result'&&S.st&&S.st.results[sh.r-1]){
+    const res=S.st.results[sh.r-1],st=S.st;
+    const parts=[`原本 ★${res.base}`];if(res.carryIn)parts.push(`順延 ＋${res.carryIn}`);if(res.gold)parts.push(`加值 ＋${res.gold}`);
+    body=`<h2 id="sh-t">第 ${res.r} 回開信</h2><p class="sub">包裹 ★${res.prize}（${parts.join('，')}）</p>`;
+    for(const p of st.ord){
+      const ls=res.letters.filter(L=>L.p===p);if(!ls.length)continue;
+      body+=`<div class="rrow ${res.winner===p?'win':''}" style="--c:${colorOf(p)}"><div class="hd"><span>${esc(nameOf(p))}</span><b>戰力 ${res.totals[p]}</b></div><div class="chips">${ls.map(letterChip).join('')}</div></div>`;
+    }
+    if(!res.letters.length)body+=`<p class="sub">這一回沒有任何信寄達。</p>`;
+    body+=`<p class="verdict">${esc(outcomeText(res))}</p><button class="btn solid" data-act="ok">${sh.hist?'關閉':'繼續'}</button>`;
+  }else return '';
+  return `<div class="scrim" data-act="${sh.type==='result'?'ok':'close'}"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="airmail"></div>${body}</div>`;
+}
+function nextResult(){
+  if(!S.st||S.sheet)return;
+  let moved=false;
+  while(S.seen<S.st.results.length){
+    const res=S.st.results[S.seen];
+    if(!res.letters.length){toast(`第 ${res.r} 回：`+outcomeText(res));S.seen++;moved=true;continue;}
+    S.sheet={type:'result',r:res.r};break;
+  }
+  if(moved)save();
+}
+function screenOf(){return !S.code?'home':S.mode==='hot'&&!S.meta?'hotsetup':!S.meta?'find':S.meta.st==='play'&&S.st?'game':'table';}
+function render(){
+  const scr=screenOf();
+  app.classList.toggle('lock',scr==='game');
+  if(scr==='home'){if(S.drawn!=='home'){app.innerHTML=homeHTML();}S.drawn='home';renderTables();}
+  else{
+    S.drawn=scr;
+    if(scr==='game')nextResult();
+    app.innerHTML=scr==='hotsetup'?hotHTML():scr==='find'?findHTML():scr==='table'?tableHTML():gameHTML();
+  }
+  document.getElementById('sheet').innerHTML=sheetHTML();
+}
+
+/* ---------- actions ---------- */
+const ACT={
+  hot(){S.mode='hot';S.code='HOT';S.isHost=true;S.meta=null;S.hn=['玩家1','玩家2','玩家3'];save();render();},
+  hotp(){if(S.hn.length<MAX_SEATS)S.hn.push('玩家'+(S.hn.length+1));render();},
+  hotm(){if(S.hn.length>2)S.hn.pop();render();},
+  hotgo(){startGame();},
+  reveal(){S.revealed=true;render();},
+  solo(){S.mode='local';S.code='SOLO';S.isHost=true;S.meta=null;startGame();},
+  create(){if(!room)return;S.mode='net';S.code=newCode();S.isHost=true;S.own={};S.priv={};S.remote={};S.present=new Map();S.sig='';
+    S.meta={code:S.code,st:'lobby',gen:0,seed:0,n:N_ROUNDS,ord:[],drop:[],nb:0,hid:S.me.id,hn:S.me.nm};publish();save();ingest();render();},
+  join(){const el=document.getElementById('code');joinTable((el.value||'').trim().toUpperCase());},
+  joinT(b){joinTable(b.dataset.code);},
+  home(){hardLeave();render();},
+  leave(){
+    if(S.meta&&S.meta.st==='play'&&S.st&&S.st.phase.kind!=='over'){S.sheet={type:'confirm',title:'離開這一局？',text:S.mode!=='net'?'這一局的進度會消失。':S.isHost?'你是房主，離開後這張牌桌就散了。':'離開後你的信都會變成遺失的信。',yes:'離開',fn:()=>{hardLeave();}};render();}
+    else{hardLeave();render();}
+  },
+  botp(){S.meta.nb=Math.min(4,roster().bots.length+1);publish();save();render();},
+  botm(){S.meta.nb=Math.max(0,roster().bots.length-1);publish();save();render();},
+  start(){startGame();},
+  again(){if(S.mode!=='net'){startGame();return;}S.meta.st='lobby';S.st=null;publish();save();render();},
+  rules(){S.sheet={type:'rules'};render();},
+  close(){S.sheet=null;render();},
+  yes(){const fn=S.sheet&&S.sheet.fn;S.sheet=null;if(fn)fn();render();},
+  ok(){if(S.sheet&&S.sheet.type==='result'&&!S.sheet.hist)S.seen=Math.max(S.seen,S.sheet.r);S.sheet=null;save();render();},
+  hist(b){S.sheet={type:'result',r:+b.dataset.r,hist:true};render();},
+  card(b){const di=+b.dataset.di;S.sel.di=S.sel.di===di?null:di;if(S.sel.di==null)S.sel.t=null;render();},
+  slot(b){if(S.sel.di==null){toast('先選一張手牌。');return;}const t=+b.dataset.t;S.sel.t=S.sel.t===t?null:t;render();},
+  send(){
+    const st=S.st,me=actor(),pv=S.priv[me],own=S.own[me];
+    if(!st||st.phase.kind!=='send'||!st.phase.waiting.includes(me)||!pv||!own)return;
+    const r=st.phase.r,d=S.sel.t-r,di=S.sel.di;
+    if(di==null||!handOf(pv).includes(di)||!(d>=0&&d<=MAX_DELAY)||S.sel.t>st.N)return;
+    doSend(S.meta.code,me,pv,own,di,d,r);S.sel={di:null,t:null};
+    publish();save();tick();render();
+  },
+  drop(b){
+    const p=b.dataset.p;
+    S.sheet={type:'confirm',title:`把${S.st.names[p]||'這位玩家'}移出這一局？`,text:'他還沒開的信會變成遺失的信，之後也不用再等他。',yes:'移出',fn:()=>{
+      if(!S.isHost||!S.st||S.st.phase.kind==='over')return;
+      S.meta.drop=(S.meta.drop||[]).filter(x=>x[0]!==p).concat([[p,S.st.phase.r]]);publish();save();tick();
+    }};render();
+  }
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b);});
+document.addEventListener('input',e=>{
+  if(e.target.id==='nick'){S.me.nm=clean(e.target.value)||'郵差';clearTimeout(nickTimer);nickTimer=setTimeout(()=>{lsSet(MEKEY,{nm:S.me.nm});publish();},400);}
+  else if(/^hn\d$/.test(e.target.id)){const i=+e.target.id.slice(2);if(S.hn&&i<S.hn.length)S.hn[i]=clean(e.target.value)||('玩家'+(i+1));}
+  else if(e.target.id==='code')e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')ACT.join();else if(e.key==='Escape'&&S.sheet)(S.sheet.type==='result'?ACT.ok:ACT.close)();});
+
+/* ---------- boot ---------- */
+function start(data){
+  const me=lsGet(MEKEY)||{},sid=ssGet(IDKEY);
+  S.me={id:typeof sid==='string'&&sid[0]==='p'?sid:'p'+rid(9),nm:clean(me.nm)||('郵差'+(10+Math.floor(Math.random()*90)))};
+  ssSet(IDKEY,S.me.id);
+  if(!restore(data&&data.code?data:null))restore(ssGet(KEY));
+  tick();render();connect();
+}
+if(typeof window!=='undefined'){
+  const hot=window.claude&&window.claude.hot;
+  if(hot&&hot.snapshot)try{hot.snapshot(()=>sessionObj());}catch(e){}
+  if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>

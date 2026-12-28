@@ -1,0 +1,6 @@
+// 在平台上，相對於「到最高點」的不同時間起跳，看能不能抓到上面的平台（容錯有多寬）
+import { buildWall } from '../js/wall.js'; import { Sim } from '../js/sim.js'; const w = buildWall(), MODE = process.argv[2] === 'late';
+for (const [n, x, z, y, up] of [['P1→P2', -6.4, 4, 8, 13], ['P2→P3', -6.4, 2.6, 13, 18.4], ['P9→P10', 12.2, 4, 57, 62.1], ['P10→P11', 12.2, 2.6, 62.1, 67.4]]) for (const seg of [0, 1, 2]) {
+  let ok = [], rise = []; for (let off = -1.2; off <= 1.4; off += .1) { const s = new Sim(w, 7), m = s.me; s.mt.schedule = () => { }; m.x = x; m.z = z; m.y = y + 1.6; s.mt.start('heave'); const S = s.mt.ev.segs[seg], T = S.t0 + S.lift + off, I = { mx: 0, my: 0, yaw: 0, pitch: 1.1, grip: false, jump: false }; let pk = 0, t = 0; while (s.t < T) s.step(I); while (t < 2.4) { s.step({ ...I, jump: t < .1, my: 1, grip: MODE ? t > .3 : t > .05 }); t += 1 / 120; pk = Math.max(pk, m.y - y - 1.6); if (m.mode === 'climb') break; if (m.mode === 'walk' && t > .5) break; } const top = m.mode === 'climb' && m.h.some(h => (h.reach?.g.y ?? h.y) > up - .06); ok.push(top ? '#' : m.mode === 'climb' ? 'b' : '.'); rise.push(pk); }
+  console.log(n.padEnd(8), 'lift', seg + 1, ok.join(''), 'from -1.2 s to +1.4 s; best rise', Math.max(...rise).toFixed(2));
+}

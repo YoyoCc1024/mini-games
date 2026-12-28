@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>飆車牌局</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#05060c;color:#fff;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#05060c;z-index:50}
+#boot h1{font-size:44px;font-weight:900;font-style:italic;text-shadow:0 0 24px #ff2bd6}
+#bar{width:220px;height:6px;border-radius:3px;background:#222;overflow:hidden}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2bd6,#00e5ff)}
+#bootmsg{font-size:13px;opacity:.7}
+#retry{display:none;padding:10px 22px;border:0;border-radius:12px;background:#ff2bd6;color:#fff;font-weight:900;font-size:16px}
+</style>
+</head>
+<body>
+<div id="boot"><h1>飆車牌局</h1><div id="bar"><i></i></div><div id="bootmsg">載入中…</div><button id="retry">重新載入</button></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const fail = (e) => { console.error(e); $('bootmsg').textContent = '載入失敗，請檢查網路'; $('retry').style.display = 'block'; };
+$('retry').onclick = () => location.reload();
+setTimeout(() => { if (!window.__ready) { $('retry').style.display = 'block'; } }, 25000);
+try {
+  const main = await import('./render/main.js');
+  const mods = ['./render/audio.js', './render/entities.js', './render/fx.js', './render/hud.js', './render/input.js', './render/net.js'];
+  for (const m of mods) { try { const x = await import(m); if (x.default) main.use(x.default); } catch (e) { if (!String(e).includes('Failed to fetch') && !String(e).includes('404')) console.warn(m, e); } }
+  const res = await main.boot((p) => { $('bar').firstChild.style.width = (p * 100).toFixed(0) + '%'; });
+  if (res.failed.length) console.warn('fallback models for', res.failed);
+  $('boot').style.display = 'none'; window.__ready = true;
+} catch (e) { fail(e); }
+</script>
+</body>
+</html>

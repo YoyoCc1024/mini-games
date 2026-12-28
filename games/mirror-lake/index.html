@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>倒影湖</title>
+<meta name="claude:search" content="倒影湖是一款在夜晚山中湖上划船的 3D 網頁小遊戲。你要在霧裡循著聲音找到漂浮的燈籠，把它們一盞盞收集起來。湖面的倒影藏著一個祕密，等你自己發現。氣氛安靜沉浸，適合戴耳機在手機上玩。">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05080f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+<style>
+  :root {
+    --silver: #c9d6e8;
+    --silver-dim: rgba(201, 214, 232, 0.55);
+    --amber: #f2b66d;
+    --amber-soft: rgba(242, 182, 109, 0.85);
+    --night: #05080f;
+    --serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--night); color: var(--silver);
+    font-family: var(--serif);
+    overscroll-behavior: none; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  #gl, #gl canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  .layer { position: fixed; inset: 0; pointer-events: none; }
+  .screen {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; transition: opacity 1.2s ease; pointer-events: auto;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .hidden { opacity: 0 !important; pointer-events: none !important; }
+  .gone { display: none !important; }
+
+  /* loading */
+  #loading { background: radial-gradient(ellipse at 50% 40%, #13203a 0%, #070b15 55%, #03050a 100%); z-index: 50; }
+  h1.title {
+    font-weight: 300; font-size: clamp(42px, 12vw, 84px); letter-spacing: 0.35em; margin: 0 0 0 0.35em;
+    color: #e6edf7; text-shadow: 0 0 24px rgba(160, 190, 235, 0.45), 0 0 60px rgba(120, 150, 210, 0.25);
+  }
+  .title-reflect {
+    font-weight: 300; font-size: clamp(42px, 12vw, 84px); letter-spacing: 0.35em; margin: -0.18em 0 0 0.35em;
+    transform: scaleY(-1); opacity: 0.16; filter: blur(1.5px); color: #9fb4d6;
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 70%);
+            mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 70%);
+  }
+  .subtitle { font-size: 15px; letter-spacing: 0.4em; color: var(--silver-dim); margin-top: 8px; }
+  .bar { width: min(240px, 60vw); height: 2px; background: rgba(201, 214, 232, 0.14); margin-top: 42px; border-radius: 2px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #9fb4d6, var(--amber)); box-shadow: 0 0 8px var(--amber); transition: width 0.25s ease; }
+  .pct { font-size: 12px; letter-spacing: 0.2em; color: var(--silver-dim); margin-top: 12px; font-variant-numeric: tabular-nums; }
+
+  /* start */
+  #start { background: radial-gradient(ellipse at 50% 55%, rgba(5, 8, 15, 0.15) 0%, rgba(3, 5, 10, 0.7) 100%); z-index: 40; cursor: pointer; }
+  #start .tap {
+    margin-top: 40px; font-size: clamp(18px, 5vw, 24px); letter-spacing: 0.25em; color: #f3e2c4;
+    text-shadow: 0 0 18px rgba(242, 182, 109, 0.55); animation: breathe 3.2s ease-in-out infinite;
+  }
+  #start .note { margin-top: 18px; font-size: 13px; color: var(--silver-dim); letter-spacing: 0.12em; line-height: 1.9; max-width: 84vw; }
+  @keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+  /* HUD */
+  #hud { z-index: 20; transition: opacity 1.5s ease;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #dots {
+    position: absolute; top: calc(env(safe-area-inset-top) + 18px); left: 50%; transform: translateX(-50%);
+    display: flex; gap: 12px; align-items: center; opacity: 0.6;
+  }
+  #dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 1.2px solid #c9a46a; background: transparent;
+    box-shadow: inset 0 0 2px rgba(0,0,0,0.6);
+    transition: background 0.8s ease, box-shadow 0.8s ease, opacity 1.5s ease, transform 0.8s ease;
+  }
+  #dots span.on {
+    background: radial-gradient(circle at 40% 35%, #ffe2ad 0%, #e0a457 55%, #8e6230 100%);
+    box-shadow: 0 0 10px rgba(242, 182, 109, 0.85);
+  }
+  #dots span.seventh { border-style: dashed; border-color: #a9c3e6; width: 0; margin-left: -12px; opacity: 0; transform: scale(0.3); }
+  #dots span.seventh.shown { width: 10px; margin-left: 0; opacity: 1; transform: scale(1); }
+  #dots span.seventh.on { background: radial-gradient(circle at 40% 35%, #f4f7ff 0%, #a9c3e6 60%, #50678c 100%); box-shadow: 0 0 12px rgba(169, 195, 230, 0.9); }
+
+  .iconbtn {
+    position: absolute; top: calc(env(safe-area-inset-top) + 6px); width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: transparent;
+    color: var(--silver); opacity: 0.6; pointer-events: auto; cursor: pointer; border-radius: 50%;
+  }
+  .iconbtn:hover, .iconbtn:focus-visible { opacity: 0.95; outline: none; }
+  .iconbtn svg { width: 22px; height: 22px; filter: drop-shadow(0 0 4px rgba(0,0,0,0.6)); }
+  #btnPause { right: calc(env(safe-area-inset-right) + 8px); }
+  #btnMute { right: calc(env(safe-area-inset-right) + 56px); }
+  #btnMute .off { display: none; }
+  #btnMute.muted .on { display: none; }
+  #btnMute.muted .off { display: inline; }
+
+  #caption {
+    position: absolute; left: 0; right: 0; top: 30%; text-align: center;
+    font-size: clamp(22px, 6vw, 34px); font-weight: 300; letter-spacing: 0.35em; color: #f6ead6;
+    text-shadow: 0 0 16px rgba(242, 182, 109, 0.55), 0 2px 10px rgba(0, 0, 0, 0.7);
+    opacity: 0; transition: opacity 0.6s ease; padding: 0 6vw;
+  }
+  #hint {
+    position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 9vh); text-align: center;
+    font-size: 16px; letter-spacing: 0.18em; color: var(--silver);
+    text-shadow: 0 0 10px rgba(120, 160, 220, 0.45), 0 1px 6px rgba(0, 0, 0, 0.85);
+    opacity: 0; transition: opacity 0.6s ease; padding: 0 8vw; line-height: 1.7;
+  }
+  #stick { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; opacity: 0; transition: opacity 0.25s ease; }
+  #stick.on { opacity: 1; }
+  #stick .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(201, 214, 232, 0.28); background: radial-gradient(circle, rgba(201,214,232,0.05), transparent 70%); }
+  #stick .knob { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, rgba(255, 226, 173, 0.75), rgba(242, 182, 109, 0.25) 70%); box-shadow: 0 0 14px rgba(242, 182, 109, 0.5); }
+
+  #flash { background: #fff; opacity: 0; z-index: 30; }
+  #fade { background: #000; opacity: 0; z-index: 31; }
+
+  /* pause */
+  #pause { background: rgba(2, 4, 9, 0.5); z-index: 35; }
+  .btn {
+    margin-top: 10px; min-width: 150px; min-height: 48px; padding: 10px 30px; border-radius: 999px;
+    font-family: var(--serif); font-size: 18px; letter-spacing: 0.35em; text-indent: 0.35em;
+    color: #f6ead6; background: rgba(20, 28, 46, 0.55); border: 1px solid rgba(242, 182, 109, 0.55);
+    box-shadow: 0 0 22px rgba(242, 182, 109, 0.18); cursor: pointer; pointer-events: auto;
+  }
+  .btn:hover, .btn:focus-visible { border-color: var(--amber); outline: none; box-shadow: 0 0 26px rgba(242, 182, 109, 0.35); }
+  .btn.sub { font-size: 15px; min-height: 42px; letter-spacing: 0.2em; text-indent: 0.2em; background: rgba(12, 18, 30, 0.45); border-color: rgba(200, 210, 230, 0.35); box-shadow: none; }
+  #pause .qnote { margin-top: 12px; font-size: 12px; letter-spacing: 0.1em; color: var(--silver-dim); max-width: 18em; text-align: center; line-height: 1.6; }
+  #pause .label { font-size: 14px; letter-spacing: 0.4em; color: var(--silver-dim); margin-bottom: 18px; }
+
+  /* credits */
+  #credits { background: radial-gradient(ellipse at 50% 30%, #0f1a30 0%, #04060c 75%); z-index: 45; overflow-y: auto; justify-content: flex-start; touch-action: pan-y; }
+  #credits .inner { max-width: 560px; width: 100%; padding: 12vh 24px 10vh; }
+  #credits h2 { font-weight: 300; font-size: 30px; letter-spacing: 0.4em; margin: 0 0 0 0.4em; color: #e6edf7; text-shadow: 0 0 20px rgba(160, 190, 235, 0.4); }
+  #runtime { margin: 18px 0 36px; font-size: 15px; letter-spacing: 0.2em; color: var(--amber-soft); }
+  #creditList { list-style: none; padding: 0; margin: 0 0 24px; font-size: 13px; line-height: 1.8; color: var(--silver-dim); }
+  #creditList li { margin-bottom: 12px; }
+  #creditList b { font-weight: 500; color: var(--silver); }
+  #credits .synth { font-size: 13px; color: var(--silver-dim); margin-bottom: 36px; line-height: 1.8; }
+
+  #err { background: #05080f; z-index: 60; }
+  #err p { max-width: 80vw; line-height: 2; letter-spacing: 0.1em; color: var(--silver); }
+
+  #fps { position: fixed; left: 6px; bottom: 6px; font: 11px monospace; color: #8fa; z-index: 70; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="gl"></div>
+
+<div id="hud" class="layer hidden">
+  <div id="dots"><span></span><span></span><span></span><span></span><span></span><span></span><span class="seventh"></span></div>
+  <button id="btnMute" class="iconbtn" aria-label="靜音">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/>
+      <path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/>
+      <path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/>
+    </svg>
+  </button>
+  <button id="btnPause" class="iconbtn" aria-label="暫停">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 6.5v11M15 6.5v11"/></svg>
+  </button>
+  <div id="caption"></div>
+  <div id="hint"></div>
+  <div id="stick"><div class="ring"></div><div class="knob"></div></div>
+</div>
+
+<div id="flash" class="layer"></div>
+<div id="fade" class="layer"></div>
+
+<div id="pause" class="screen hidden">
+  <div class="label">暫停</div>
+  <button id="btnResume" class="btn">繼續</button>
+  <button id="btnQuality" class="btn sub">畫質：精緻</button>
+  <div class="qnote">畫面若出現大片黑色或過亮，試試「相容」。</div>
+</div>
+
+<div id="start" class="screen hidden gone">
+  <h1 class="title">倒影湖</h1>
+  <div class="title-reflect" aria-hidden="true">倒影湖</div>
+  <div class="tap">戴上耳機，點一下開始</div>
+  <div class="note">燈籠會在霧裡輕聲歌唱，戴耳機最能聽出方向。<br><span id="ctlNote"></span></div>
+</div>
+
+<div id="loading" class="screen">
+  <h1 class="title">倒影湖</h1>
+  <div class="title-reflect" aria-hidden="true">倒影湖</div>
+  <div class="subtitle">霧裡的燈　水裡的真相</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="pct" id="pct">0%</div>
+</div>
+
+<div id="credits" class="screen hidden gone">
+  <div class="inner">
+    <h2>倒影湖</h2>
+    <div id="runtime"></div>
+    <ul id="creditList"></ul>
+    <div class="synth">所有音效與音樂皆為程式即時合成的原創作品。</div>
+    <button id="btnAgain" class="btn">再划一次</button>
+  </div>
+</div>
+
+<div id="err" class="screen gone">
+  <p>這台裝置或瀏覽器無法啟用 3D 繪圖（WebGL），所以湖面暫時無法顯示。<br>請換用較新的瀏覽器，或在設定中開啟硬體加速後再試一次。</p>
+</div>
+
+<script type="module" src="./js/game.js"></script>
+</body>
+</html>

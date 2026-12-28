@@ -1,0 +1,3 @@
+// 從任意位置拍照：node tests/look.mjs 輸出檔 "x,y,z,往哪看x,y,z" …
+import { open, sheet } from './lib.mjs'; const [, , out, ...v] = process.argv, t0 = Date.now(), { b, p } = await open({ w: 1000, h: 600 }); console.log('load', Date.now() - t0, 'tris', await p.evaluate(() => gb.view.world.tris)); const f = []; let i = 0; await p.evaluate(() => { gb.frame(1 / 60, 1); });
+for (const q of v) { const a = q.split(',').map(Number); await p.evaluate(a => { const V = gb.view, c = V.cam; V.arms.g.visible = false; V.arms.straps.m.visible = false; c.position.set(a[0], a[1], a[2]); c.lookAt(a[3], a[4], a[5]); V.sky.update(0, 0, 1, c.position); V.r.render(V.scene, c); }, a); const o = `/tmp/lk${i++}.png`; await p.screenshot({ path: o }); f.push(o); } await sheet(f, out, 2, 1000); await b.close();

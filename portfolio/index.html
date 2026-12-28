@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YoyoCc 遊戲作品集</title>
+<meta name="claude:search" content="一個遊戲作者的個人作品集網站，深色夜景風格。收錄兩款 3D 小遊戲、八款手機小遊戲，以及一款開發中的第一人稱夢境遊戲。每款作品有手繪風封面、簡介和遊玩連結，類似獨立遊戲工作室的作品頁。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1316;--bg2:#111d21;--ink:#e8eef0;--dim:#a9b8bc;--line:#24363b;--acc:#ffb4a2;--blue:#8fd3ff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;font-weight:700;line-height:1.15;margin:0}
+a{color:inherit}
+img,svg{max-width:100%;display:block}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,19,22,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);padding-top:max(10px,env(safe-area-inset-top,0px))}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav b{font-family:"Noto Serif TC",serif;font-size:18px;letter-spacing:.02em}
+nav div{display:flex;gap:4px}
+nav a{text-decoration:none;color:var(--dim);padding:10px 12px;border-radius:8px;font-size:15px}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--bg2)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+header{position:relative}
+header svg{width:100%;height:auto;min-height:300px;max-height:62vh;object-fit:cover}
+.hero-text{position:absolute;left:0;right:0;bottom:0;padding:0 max(5vw,16px) clamp(20px,4vw,48px)}
+.hero-text h1{font-size:clamp(34px,6vw,56px);text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.hero-text p{margin:10px 0 0;max-width:34em;color:#d5e0e3;font-size:17px;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.sec-h h2{font-size:clamp(28px,4vw,40px)}
+.sec-h span{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(18px,3vw,32px)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card svg{width:100%;height:auto;aspect-ratio:16/10}
+.body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
+.body h3{font-size:30px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--dim)}
+.meta span{border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.body p{margin:0;color:#d3dde0}
+.twist{color:var(--acc)}
+.credit{font-size:14px;color:var(--dim)}
+.play{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;background:var(--acc);color:#2a1410;font-weight:500;text-decoration:none}
+.play:hover{filter:brightness(1.06)}
+.play.ghost{background:transparent;color:var(--ink);border:1px solid #3c5359}
+.sm{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.sm .body h3{font-size:24px}.sm .body{padding:16px 18px 20px}
+.dev{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:#0a1a17;border:1px solid #1f3a35;border-radius:18px;overflow:hidden}
+.dev svg{width:100%;height:100%;min-height:280px;object-fit:cover}
+.dev .body{padding:clamp(20px,3vw,36px)}
+.badge{align-self:flex-start;font-size:14px;color:#0a1a17;background:var(--blue);border-radius:999px;padding:3px 12px;font-weight:500}
+.steps{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:8px}
+.steps li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:10px;background:#0f2420;font-size:15px}
+.steps li i{font-style:normal;color:var(--dim);font-size:14px;white-space:nowrap}
+.steps li.ok i{color:var(--blue)}
+@media(max-width:760px){.dev{grid-template-columns:minmax(0,1fr)}.dev svg{min-height:0;aspect-ratio:16/10}}
+footer{padding:24px max(5vw,16px) max(28px,env(safe-area-inset-bottom,0px));color:var(--dim);font-size:14px;text-align:center;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tw{animation:none!important}}
+.tw{animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>YoyoCc</b><div><a href="#works">3D</a><a href="#lib">遊戲庫</a><a href="#dev">開發中</a></div></div></nav>
+
+<header>
+<svg viewBox="0 0 1600 760" preserveAspectRatio="xMidYMid slice" role="img" aria-label="夜裡的湖，遠方雪坡上有燈，湖面倒映著燈火">
+<defs>
+<linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d1a"/><stop offset="1" stop-color="#1c2f45"/></linearGradient>
+<linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16283a"/><stop offset="1" stop-color="#060c12"/></linearGradient>
+<radialGradient id="hg"><stop offset="0" stop-color="#ffd9c8" stop-opacity=".95"/><stop offset=".25" stop-color="#ffb4a2" stop-opacity=".45"/><stop offset="1" stop-color="#ffb4a2" stop-opacity="0"/></radialGradient>
+<radialGradient id="hm"><stop offset="0" stop-color="#eef6ff"/><stop offset=".6" stop-color="#cfe2f2" stop-opacity=".25"/><stop offset="1" stop-color="#cfe2f2" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="420" fill="url(#hs)"/>
+<g fill="#dbe8f5"><circle cx="140" cy="80" r="1.6"/><circle cx="360" cy="140" r="1.2"/><circle cx="520" cy="60" r="1.8" class="tw"/><circle cx="780" cy="110" r="1.2"/><circle cx="980" cy="50" r="1.5"/><circle cx="1240" cy="130" r="1.3" class="tw"/><circle cx="1420" cy="70" r="1.7"/><circle cx="1500" cy="190" r="1.1"/><circle cx="260" cy="220" r="1"/><circle cx="660" cy="200" r="1.1"/></g>
+<circle cx="1240" cy="150" r="120" fill="url(#hm)"/><circle cx="1240" cy="150" r="34" fill="#eef4fa"/>
+<path d="M0 360 Q260 250 520 320 T1000 300 T1600 330 V420 H0Z" fill="#2a3d52"/>
+<path d="M0 380 Q300 300 640 360 Q900 400 1180 330 Q1400 290 1600 360 V420 H0Z" fill="#dde8f0"/>
+<path d="M0 380 Q300 300 640 360 Q900 400 1180 330 Q1400 290 1600 360 V372 Q1400 306 1180 344 Q900 410 640 372 Q300 316 0 392Z" fill="#9fb6c8"/>
+<g fill="#1a2a2c"><path d="M180 360 l18 -60 18 60z"/><path d="M220 356 l14 -46 14 46z"/><path d="M1380 330 l20 -66 20 66z"/><path d="M1420 336 l14 -44 14 44z"/></g>
+<rect y="420" width="1600" height="340" fill="url(#hw)"/>
+<g>
+<circle cx="300" cy="460" r="46" fill="url(#hg)"/><circle cx="300" cy="460" r="6" fill="#ffe7dc"/>
+<circle cx="520" cy="480" r="46" fill="url(#hg)"/><circle cx="520" cy="480" r="6" fill="#ffe7dc"/>
+<circle cx="740" cy="465" r="46" fill="url(#hg)"/><circle cx="740" cy="465" r="6" fill="#ffe7dc"/>
+<circle cx="960" cy="485" r="46" fill="url(#hg)"/><circle cx="960" cy="485" r="6" fill="#ffe7dc"/>
+<circle cx="1160" cy="470" r="46" fill="url(#hg)"/><circle cx="1160" cy="470" r="6" fill="#ffe7dc"/>
+</g>
+<g opacity=".5">
+<rect x="296" y="500" width="8" height="90" rx="4" fill="#ffb4a2" opacity=".5"/><rect x="516" y="520" width="8" height="80" rx="4" fill="#ffb4a2" opacity=".5"/><rect x="736" y="505" width="8" height="90" rx="4" fill="#ffb4a2" opacity=".5"/><rect x="956" y="525" width="8" height="80" rx="4" fill="#ffb4a2" opacity=".5"/><rect x="1156" y="510" width="8" height="90" rx="4" fill="#ffb4a2" opacity=".5"/>
+</g>
+<circle cx="1380" cy="600" r="70" fill="url(#hg)" opacity=".9" class="tw"/><circle cx="1380" cy="600" r="7" fill="#ffe7dc"/>
+<g fill="#cfe0ee" opacity=".18"><rect x="200" y="540" width="260" height="2"/><rect x="620" y="580" width="340" height="2"/><rect x="1040" y="630" width="220" height="2"/><rect x="380" y="660" width="300" height="2"/></g>
+<path d="M600 556 q90 18 180 0 l-24 20 h-132z" fill="#0b1214"/><path d="M690 556 v-40" stroke="#0b1214" stroke-width="5"/>
+<rect y="560" width="1600" height="200" fill="#0b1316" opacity=".55"/>
+</svg>
+<div class="hero-text"><h1>YoyoCc 的遊戲作品</h1><p>夜湖、初雪、深海和山火。十款可以直接玩的遊戲，每一款都藏著一個小小的意外。</p></div>
+</header>
+
+<section class="band" id="works"><div class="wrap">
+<div class="sec-h"><h2>3D 作品</h2><span>手機和電腦瀏覽器都能直接開</span></div>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band" id="lib" style="padding-top:0"><div class="wrap">
+<div class="sec-h"><h2>遊戲庫</h2><span>十五分鐘內玩完一局的手機小遊戲</span></div>
+<div class="grid sm" id="lib-grid"></div>
+</div></section>
+
+<section class="band" id="dev" style="padding-top:0"><div class="wrap">
+<div class="sec-h"><h2>開發中</h2><span>第一款大型 3D 遊戲</span></div>
+<div class="dev">
+<svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="綠黑色的墨中，一道藍光照出長在兩面牆之間的黑色柱子">
+<defs>
+<radialGradient id="db" cx=".42" cy=".55" r=".6"><stop offset="0" stop-color="#7cc8ff" stop-opacity=".55"/><stop offset=".45" stop-color="#2b6b8a" stop-opacity=".22"/><stop offset="1" stop-color="#05110e" stop-opacity="0"/></radialGradient>
+<linearGradient id="dp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#05090a"/><stop offset=".5" stop-color="#1b2a2e"/><stop offset="1" stop-color="#05090a"/></linearGradient>
+</defs>
+<rect width="800" height="560" fill="#061210"/>
+<path d="M0 0 H180 L230 560 H0Z" fill="#0b1f1b"/><path d="M800 0 H610 L560 560 H800Z" fill="#0b1f1b"/>
+<path d="M180 0 L230 560" stroke="#1d3a33" stroke-width="3"/><path d="M610 0 L560 560" stroke="#1d3a33" stroke-width="3"/>
+<g fill="#020605" opacity=".9"><path d="M-20 420 C120 380 160 470 300 450 S520 520 820 470 V560 H-20Z"/><path d="M-20 60 C100 120 180 30 260 90 S360 20 420 70 V-20 H-20Z" opacity=".7"/><path d="M820 120 C700 160 660 80 560 130 S480 60 430 100 V-20 H820Z" opacity=".7"/></g>
+<rect width="800" height="560" fill="url(#db)"/>
+<path d="M210 268 L585 232 L587 262 L212 300Z" fill="url(#dp)"/>
+<path d="M210 268 L585 232" stroke="#8fd3ff" stroke-width="2" opacity=".8"/>
+<path d="M260 263 q8 -14 0 -28 M330 256 q10 -16 0 -32 M420 247 q8 -12 0 -24 M500 239 q10 -14 0 -30" stroke="#0a1514" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g><circle cx="208" cy="284" r="10" fill="#0b1214" stroke="#8fd3ff" stroke-width="2"/><circle cx="586" cy="247" r="10" fill="#0b1214" stroke="#8fd3ff" stroke-width="2"/></g>
+<path d="M330 560 C330 480 360 440 400 430 C440 440 470 480 470 560Z" fill="#030807"/>
+<path d="M300 560 q20 -70 70 -82" stroke="#0e1d1a" stroke-width="20" fill="none" stroke-linecap="round"/>
+<path d="M374 478 q-6 -4 -8 -14" stroke="#8fd3ff" stroke-width="2" opacity=".6" fill="none"/>
+</svg>
+<div class="body">
+<span class="badge">開發中</span>
+<h3>沉夢行者</h3>
+<div class="meta"><span>電腦</span><span>第一人稱 3D</span><span>Unity</span></div>
+<p>你被舊日支配者詛咒，每晚都被拖進祂的夢。濃墨在四周緩慢流動，只有藍光照到的地方看得清楚。</p>
+<p class="twist">你手上只有闇柱：在牆上丟兩個錨點，柱子會從一端慢慢長向另一端，把擋在中間的東西推過去、碾碎。長好的柱子會永遠留下，改變整個夢的地形。</p>
+<ul class="steps" id="steps"></ul>
+<div class="credit">設計：YoyoCc ・ 程式協力：Claude</div>
+
+</div>
+</div>
+</div></section>
+
+<footer>© 2026 YoyoCc</footer>
+
+<script>
+{
+const works=[
+{t:"倒影湖",tags:["3D","划船","手機可玩"],
+d:"夜裡划著小船在湖上前進，沿路的燈一盞盞亮起。",
+tw:"湖上只看得到六盞燈。第七盞，只存在倒影裡。",
+c:"YoyoCc × Claude",
+u:"../games/mirror-lake/",
+s:`<svg viewBox="0 0 800 500" role="img" aria-label="夜湖上的小船，湖面倒影裡多出一盞燈"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1426"/><stop offset="1" stop-color="#22385a"/></linearGradient><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3050"/><stop offset="1" stop-color="#070e18"/></linearGradient><radialGradient id="a3"><stop offset="0" stop-color="#ffe3d6"/><stop offset=".3" stop-color="#ffb4a2" stop-opacity=".5"/><stop offset="1" stop-color="#ffb4a2" stop-opacity="0"/></radialGradient><radialGradient id="a4"><stop offset="0" stop-color="#d9f1ff"/><stop offset=".3" stop-color="#8fd3ff" stop-opacity=".55"/><stop offset="1" stop-color="#8fd3ff" stop-opacity="0"/></radialGradient></defs><rect width="800" height="250" fill="url(#a1)"/><path d="M0 225 Q200 180 420 210 T800 200 V250 H0Z" fill="#132235"/><rect y="250" width="800" height="250" fill="url(#a2)"/>${[110,210,310,410,510,610].map((x,i)=>`<circle cx="${x}" cy="${232-(i%2)*8}" r="26" fill="url(#a3)"/><circle cx="${x}" cy="${232-(i%2)*8}" r="4" fill="#fff1ea"/><circle cx="${x}" cy="${268+(i%2)*8}" r="20" fill="url(#a3)" opacity=".45"/>`).join('')}<circle cx="710" cy="290" r="48" fill="url(#a4)" class="tw"/><circle cx="710" cy="290" r="5" fill="#eaf8ff"/><path d="M690 226 v-8 M730 226 v-8" stroke="#3a5070" stroke-width="2" stroke-dasharray="3 4"/><g fill="#cfe0ee" opacity=".16"><rect x="60" y="320" width="220" height="2"/><rect x="380" y="360" width="260" height="2"/><rect x="150" y="410" width="200" height="2"/></g><path d="M290 372 q110 26 220 0 l-30 26 h-160z" fill="#05090f"/><path d="M400 372 v-54" stroke="#05090f" stroke-width="5"/><path d="M400 330 l26 -6" stroke="#05090f" stroke-width="3"/><circle cx="428" cy="326" r="18" fill="url(#a3)"/><circle cx="428" cy="326" r="3.5" fill="#fff1ea"/><path d="M300 400 q100 18 200 0" stroke="#ffb4a2" stroke-width="1.5" opacity=".25" fill="none"/></svg>`},
+{t:"初雪燈",tags:["3D","故事","手機可玩"],
+d:"初雪的夜裡，一隻紅狐狸陪著守燈的奶奶走上雪坡，一盞一盞點亮七盞燈，最後敲響山頂的鐘。",
+tw:"每點亮一盞燈，就會看見她從前某一個初雪夜的回聲。",
+c:"YoyoCc × Claude",
+u:"../games/first-snow-lantern/",
+s:`<svg viewBox="0 0 800 500" role="img" aria-label="雪坡上的紅狐狸和提燈的奶奶，往山頂的鐘走去"><defs><linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2440"/><stop offset="1" stop-color="#4a5a7a"/></linearGradient><linearGradient id="b2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f8fb"/><stop offset="1" stop-color="#b9cadb"/></linearGradient><radialGradient id="b3"><stop offset="0" stop-color="#fff0e2"/><stop offset=".3" stop-color="#ffc39a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc39a" stop-opacity="0"/></radialGradient></defs><rect width="800" height="500" fill="url(#b1)"/><path d="M0 330 Q200 240 420 270 Q600 290 800 200 V500 H0Z" fill="#8b9db5" opacity=".6"/><path d="M0 500 V400 Q260 360 470 250 Q560 200 640 150 L700 150 Q740 260 800 300 V500Z" fill="url(#b2)"/><path d="M640 150 L700 150 L705 158 Q620 220 520 300 Q400 380 0 430 V418 Q380 370 500 290 Q600 220 640 150Z" fill="#ffffff" opacity=".6"/><g transform="translate(652 92)"><path d="M0 60 V8 H40 V60" stroke="#2b3446" stroke-width="5" fill="none"/><path d="M-6 10 L20 -6 L46 10Z" fill="#2b3446"/><path d="M12 22 q8 -6 16 0 v14 h-16z" fill="#c58b5c"/></g>${[[150,410],[250,388],[350,350],[430,305],[500,262],[565,218],[620,178]].map(([x,y],i)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-34}" stroke="#2b3446" stroke-width="3"/><circle cx="${x}" cy="${y-40}" r="${i<4?30:0}" fill="url(#b3)"/><rect x="${x-5}" y="${y-46}" width="10" height="12" rx="2" fill="${i<4?'#ffe3c4':'#55607a'}"/>`).join('')}<g transform="translate(470 288)"><path d="M0 0 q-6 -30 6 -48 q14 -8 22 4 q4 22 -4 44z" fill="#3d3f55"/><circle cx="16" cy="-54" r="9" fill="#e8d6c8"/><path d="M6 -60 q10 -12 20 0" fill="#8a8fa6"/><path d="M26 -30 l18 6" stroke="#3d3f55" stroke-width="4"/><circle cx="48" cy="-22" r="28" fill="url(#b3)"/><rect x="43" y="-28" width="10" height="12" rx="2" fill="#ffe3c4"/></g><g transform="translate(400 330)"><path d="M0 0 q10 -16 34 -14 q14 2 18 -10 l6 -6 l2 10 q-2 14 -18 20 l-4 10 h-6 l1 -8 h-18 l-3 8 h-6 z" fill="#d9683d"/><path d="M0 0 q-24 -6 -30 -24 q14 6 26 6z" fill="#d9683d"/><path d="M-30 -24 q4 8 12 10" stroke="#f6efe8" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M54 -22 l4 -4 2 6" fill="#f6efe8"/></g><g fill="#fff" opacity=".85">${Array.from({length:40},(_,i)=>`<circle cx="${(i*197)%800}" cy="${(i*83)%480}" r="${1+(i%3)*.7}"/>`).join('')}</g></svg>`}
+];
+document.getElementById('grid').innerHTML=works.map(w=>`<article class="card">${w.s}<div class="body"><h3>${w.t}</h3><div class="meta">${w.tags.map(x=>`<span>${x}</span>`).join('')}</div><p>${w.d}</p><p class="twist">${w.tw}</p><div class="credit">${w.c}</div><a class="play" href="${w.u}" target="_blank" rel="noopener">開始玩 ↗</a></div></article>`).join('');
+const V=(bg1,bg2,inner,label)=>`<svg viewBox="0 0 400 240" role="img" aria-label="${label}"><defs><linearGradient id="g${label.length}${bg1.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg1}"/><stop offset="1" stop-color="${bg2}"/></linearGradient></defs><rect width="400" height="240" fill="url(#g${label.length}${bg1.slice(1)})"/>${inner}</svg>`;
+const lib=[
+{t:"王牌左輪：命運彈匣",tags:["雙人同機","卡牌對決"],u:"../games/ace-revolver/",
+d:"六發彈巢，實彈和空包隨機排列。輪到你時先出戰術牌，再開一槍：射對手，或賭自己換一回合。",
+s:V("#06080F","#141a33",`<circle cx="200" cy="120" r="150" fill="#00F0FF" opacity=".05"/><circle cx="200" cy="120" r="74" fill="#0B101D" stroke="#00F0FF" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3-Math.PI/2,x=200+44*Math.cos(a),y=120+44*Math.sin(a),live=[0,2,3].includes(i);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="#06080F" stroke="${live?'#FF0055':'#00F0FF'}" stroke-width="3"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${live?'#FF0055':'none'}"/>`}).join('')}<circle cx="200" cy="120" r="10" fill="#FCEE0A"/><path d="M40 216 h320" stroke="#FCEE0A" stroke-width="2" opacity=".6"/>`,"霓虹左輪的六發彈巢，紅色是實彈，青色是空包")},
+{t:"回聲深淵",tags:["單人","最多 4 人合作"],u:"../games/echo-abyss/",
+d:"漆黑的海溝底，輕點螢幕發出聲納才看得見四周，但每一聲都會吵醒深海裡的東西。",
+s:V("#02060d","#04182a",`${[40,80,120,160,200].map((r,i)=>`<path d="M${120-r} 150 A${r} ${r} 0 0 1 ${120+r} 150" fill="none" stroke="#5ff2ff" stroke-width="2" opacity="${(.7-i*.12).toFixed(2)}"/>`).join('')}${[[60,70],[250,60],[300,150],[340,95],[200,40],[30,130]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#5ff2ff"/>`).join('')}<path d="M0 240 V200 Q80 180 140 205 T280 190 T400 210 V240Z" fill="#000"/><path d="M98 150 q22 -14 44 0 q-22 14 -44 0z" fill="#0d2430" stroke="#5ff2ff" stroke-width="1.5"/><path d="M142 150 L260 120 L260 180Z" fill="#ffc977" opacity=".18"/><circle cx="143" cy="150" r="3" fill="#ffc977"/><circle cx="330" cy="200" r="4" fill="#ff3b4a" opacity=".8"/><circle cx="342" cy="198" r="4" fill="#ff3b4a" opacity=".8"/>`,"潛艇在漆黑海底發出聲納，遠處有一對紅色的眼睛")},
+{t:"漲潮之前",tags:["多人連線","堆疊求生"],u:"../games/before-high-tide/",
+d:"潮水要淹掉小島了，把漂來的東西一樣一樣疊上去，撐到救援船來。",
+s:V("#BFE7F2","#e6f6fa",`<circle cx="330" cy="50" r="22" fill="#FFF6E6"/><path d="M110 170 Q200 120 290 170Z" fill="#F2D7A6" stroke="#1E3B47" stroke-width="3"/><rect x="170" y="128" width="58" height="32" rx="4" fill="#FF6B5B" stroke="#1E3B47" stroke-width="3"/><rect x="180" y="96" width="44" height="32" rx="4" fill="#FFF6E6" stroke="#1E3B47" stroke-width="3"/><circle cx="202" cy="80" r="15" fill="#4CC9A6" stroke="#1E3B47" stroke-width="3"/><path d="M0 172 Q50 160 100 172 T200 172 T300 172 T400 172 V240 H0Z" fill="#2FA4A9"/><path d="M0 200 Q50 188 100 200 T200 200 T300 200 T400 200 V240 H0Z" fill="#16697A"/><rect x="60" y="150" width="30" height="20" rx="3" fill="#F2D7A6" stroke="#1E3B47" stroke-width="2.5" transform="rotate(-12 75 160)"/>`,"小島上疊著木箱，潮水正在往上漲")},
+{t:"飛符",tags:["單人","水墨動作"],u:"../games/flying-talisman/",
+d:"把符拖到水墨戰場上丟出去。每張符留下元素印記，第二種元素打上去就起反應，還會連鎖。",
+s:V("#090b22","#1a1d45",`<path d="M30 200 Q120 40 260 90" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".8"/><g transform="rotate(18 290 120)"><rect x="262" y="66" width="56" height="110" rx="3" fill="#ffd23f"/><path d="M290 80 v80 M276 96 q14 10 28 0 M278 120 q12 -10 24 0 q-12 12 -24 22" stroke="#ff4b6e" stroke-width="4" fill="none" stroke-linecap="round"/></g><circle cx="110" cy="170" r="34" fill="#efe7d4" opacity=".08"/><path d="M60 200 q30 -30 60 -10 q30 20 60 -6" stroke="#efe7d4" stroke-width="10" fill="none" opacity=".18" stroke-linecap="round"/><circle cx="96" cy="78" r="6" fill="#4fc3ff"/><circle cx="150" cy="56" r="6" fill="#ff4b6e"/>`,"一張黃色的符在夜空中飛過水墨戰場")},
+{t:"飆車牌局",tags:["3D","卡牌追逐"],u:"../games/neon-chase/",
+d:"拖動轉向、甩出卡牌，在警車和直升機的追擊下把一個黑箱送到港口。最後才知道裡面裝的是什麼。",
+s:V("#05060c","#1a0a24",`<path d="M200 70 L20 240 M200 70 L380 240" stroke="#ff2bd6" stroke-width="3" opacity=".7"/><path d="M200 70 L150 240 M200 70 L250 240" stroke="#00e5ff" stroke-width="2" opacity=".5" stroke-dasharray="10 12"/><circle cx="200" cy="70" r="40" fill="#ff2bd6" opacity=".15"/><rect x="170" y="170" width="60" height="34" rx="8" fill="#10131c" stroke="#00e5ff" stroke-width="2"/><rect x="176" y="194" width="12" height="6" rx="2" fill="#ff2bd6"/><rect x="212" y="194" width="12" height="6" rx="2" fill="#ff2bd6"/>${[-1,0,1].map(i=>`<rect x="${312+i*22}" y="28" width="40" height="58" rx="5" fill="#141826" stroke="${i?'#00e5ff':'#ff2bd6'}" stroke-width="2" transform="rotate(${i*12} 332 120)"/>`).join('')}`,"霓虹公路上的車，右上角是三張卡牌")},
+{t:"守火線",tags:["單人","2–4 人合作"],u:"../games/fireline/",
+d:"山火往村子燒過來。劃一筆，守火人就沿線砍出防火線，把三個村子的人帶下山。火會跟著風向和坡度走。",
+s:V("#0E1426","#1d2440",`<path d="M0 240 V120 L90 60 L170 110 L250 50 L400 140 V240Z" fill="#1a2a2a"/><path d="M220 80 q20 -40 10 -60 q30 20 30 50 q20 -20 14 -40 q34 30 20 80Z" fill="#FF4B1F"/><path d="M236 90 q10 -20 6 -36 q16 14 16 36Z" fill="#FFD36B"/><circle cx="250" cy="70" r="80" fill="#FF4B1F" opacity=".12"/><path d="M60 200 Q150 150 200 170 T340 130" stroke="#E8C27A" stroke-width="4" fill="none" stroke-dasharray="12 8" stroke-linecap="round"/>${[[90,215],[140,226],[300,212]].map(([x,y])=>`<rect x="${x}" y="${y}" width="18" height="14" fill="#5a3f2a"/><path d="M${x-3} ${y} l12 -10 12 10z" fill="#7a5a3a"/><rect x="${x+6}" y="${y+5}" width="5" height="5" fill="#FFF1C9"/>`).join('')}`,"夜裡的山坡起火，一條虛線防火線擋在村子前")},
+{t:"時光郵局",tags:["2–5 人連線","心理戰"],u:"../games/time-post-office/",
+d:"每一回合，把一封信寄到未來。信在路上越久越有力，但信封會攤在所有人眼前，大家只看得到誰寄了幾封。",
+s:V("#dde7f1","#c9d8e8",`<g transform="rotate(-8 170 120)"><rect x="80" y="60" width="180" height="116" rx="6" fill="#f8fbfd" stroke="#15243a" stroke-width="3"/><path d="M80 60 h180 v8 h-180z" fill="#c2352b"/>${[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<rect x="${86+i*16}" y="168" width="8" height="8" fill="${i%2?'#2859a8':'#c2352b'}"/>`).join('')}<path d="M80 66 L170 128 L260 66" fill="none" stroke="#aebfd2" stroke-width="2.5"/><rect x="214" y="78" width="34" height="40" rx="2" fill="#f0e6c8" stroke="#a36d00" stroke-width="2" stroke-dasharray="3 3"/><text x="231" y="105" text-anchor="middle" font-size="18" font-weight="700" fill="#a36d00">9</text></g><g transform="rotate(10 300 150)"><rect x="250" y="110" width="120" height="78" rx="5" fill="#f8fbfd" stroke="#15243a" stroke-width="3"/><path d="M250 114 L310 154 L370 114" fill="none" stroke="#aebfd2" stroke-width="2.5"/></g><circle cx="330" cy="54" r="26" fill="none" stroke="#15243a" stroke-width="3"/><path d="M330 38 v16 l10 8" stroke="#c2352b" stroke-width="3" fill="none" stroke-linecap="round"/>`,"兩封航空信封和一個時鐘，信封上的郵票寫著第 9 回")},
+{t:"骰子廚房",tags:["單人","骰子構築"],u:"../games/dice-kitchen/",
+d:"擲五顆食材骰，趕在客人耐心用完前湊出他們點的菜。三天營業，最後由評論家收尾。",
+s:V("#f3ead2","#ead9b0",`<ellipse cx="200" cy="196" rx="150" ry="20" fill="#2b2420" opacity=".12"/><path d="M60 150 h180 q0 50 -90 50 q-90 0 -90 -50z" fill="#3b3330"/><path d="M240 160 h110" stroke="#3b3330" stroke-width="12" stroke-linecap="round"/><g transform="rotate(-12 140 90)"><rect x="104" y="54" width="72" height="72" rx="14" fill="#fffaf0" stroke="#2b2420" stroke-width="4"/><circle cx="140" cy="92" r="20" fill="#e5483a"/><path d="M134 72 q6 6 12 0" stroke="#3f8f3a" stroke-width="4" fill="none"/></g><g transform="rotate(14 250 80)"><rect x="216" y="44" width="68" height="68" rx="14" fill="#fffaf0" stroke="#2b2420" stroke-width="4"/><path d="M234 92 q16 -40 32 0z" fill="#f2b632" stroke="#2b2420" stroke-width="3"/></g>`,"兩顆畫著番茄和起司的骰子落向平底鍋")}
+];
+document.getElementById('lib-grid').innerHTML=lib.map(w=>`<article class="card">${w.s}<div class="body"><h3>${w.t}</h3><div class="meta">${w.tags.map(x=>`<span>${x}</span>`).join('')}</div><p>${w.d}</p><div class="credit">YoyoCc × Claude</div><a class="play" href="${w.u}" target="_blank" rel="noopener">開始玩 ↗</a></div></article>`).join('');
+const steps=[["走動與視角","腳本完成",1],["闇柱","腳本完成",1],["敵人","設計中",0],["理智系統","設計中",0]];
+document.getElementById('steps').innerHTML=steps.map(([a,b,o])=>`<li class="${o?'ok':''}">${a}<i>${b}</i></li>`).join('');
+}
+</script>
+</body>
+</html>

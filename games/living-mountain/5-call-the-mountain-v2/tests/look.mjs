@@ -1,0 +1,2 @@
+// 沿路看高度；加一個參數就畫一張從上往下的高度圖
+import { base, BOX, mid, Land, TOP, VENT } from '../js/land.js'; const L = new Land(); let t = performance.now(), n = 0; for (let z = 60; z >= -316; z -= 6) console.log(String(z).padStart(5), [-24, -16, -8, 0, 8, 16, 24].map(u => (n++, base(mid(z) + u, z)).toFixed(0).padStart(4)).join(' ')); console.log('頂', base(TOP.x, TOP.z).toFixed(1), base(TOP.x, TOP.z + 10).toFixed(1), '孔後崖頂', base(VENT.x, -152).toFixed(1));

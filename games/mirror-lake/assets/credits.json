@@ -1,0 +1,37 @@
+[
+  {
+    "file": "assets/lantern.glb",
+    "title": "Lantern (glTF Sample Asset) — textures downscaled to 512px JPEG",
+    "author": "Microsoft (sbtron); Draco version Frank Galligan; via Khronos Group glTF-Sample-Assets",
+    "license": "CC0-1.0",
+    "url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Lantern"
+  },
+  {
+    "file": "assets/moonless_golf_1k.hdr",
+    "title": "Moonless Golf (1k HDRI)",
+    "author": "Greg Zaal / Poly Haven (vendored in the three.js repository)",
+    "license": "CC0-1.0",
+    "url": "https://polyhaven.com/a/moonless_golf"
+  },
+  {
+    "file": "assets/spruit_sunrise_1k.hdr",
+    "title": "Spruit Sunrise (1k HDRI)",
+    "author": "Greg Zaal / Poly Haven (vendored in the three.js repository)",
+    "license": "CC0-1.0",
+    "url": "https://polyhaven.com/a/spruit_sunrise"
+  },
+  {
+    "file": "js/world.js (procedural)",
+    "title": "Terrain, forest, reeds, water normals, boat, pier, lighthouse, islet, sky, mist, fireflies — generated in code",
+    "author": "倒影湖 team",
+    "license": "Original work",
+    "url": ""
+  },
+  {
+    "file": "vendor/three.module.min.js + vendor/addons",
+    "title": "three.js r170",
+    "author": "three.js authors",
+    "license": "MIT",
+    "url": "https://github.com/mrdoob/three.js"
+  }
+]
